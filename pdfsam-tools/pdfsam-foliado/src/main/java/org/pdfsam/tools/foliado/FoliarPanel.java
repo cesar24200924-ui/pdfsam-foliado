@@ -533,7 +533,7 @@ class FoliarPanel extends BorderPane {
             }
         }
         try {
-            Motor.Previa p = new Motor.Previa(pdf, c);
+            Motor.Previa p = Ui.abrirPrevia(this, pdf, c);
             archivo = pdf;
             clave = c;
             editor.olvidarTodo();
