@@ -12,6 +12,7 @@ import org.pdfsam.tools.foliado.IndexarTool;
 import org.pdfsam.tools.foliado.GirarTool;
 import org.pdfsam.tools.foliado.ManualTool;
 import org.pdfsam.tools.foliado.DividirTool;
+import org.pdfsam.tools.foliado.ExtrasTools;
 
 module org.pdfsam.tools.foliado {
     exports org.pdfsam.tools.foliado;
@@ -39,5 +40,27 @@ module org.pdfsam.tools.foliado {
     requires sevenzipjbinding;
     requires sevenzipjbinding.all.platforms;
 
-    provides Tool with FoliarTool, IndexarTool, GirarTool, DividirTool, ManualTool;
+    provides Tool with FoliarTool, IndexarTool, GirarTool, DividirTool, ManualTool,
+            ExtrasTools.UnirOrganizar,
+            ExtrasTools.Separar,
+            ExtrasTools.Comprimir,
+            ExtrasTools.Proteger,
+            ExtrasTools.Desproteger,
+            ExtrasTools.QuitarLinks,
+            ExtrasTools.Reparar,
+            ExtrasTools.Propiedades,
+            ExtrasTools.LimpiarDatos,
+            ExtrasTools.Recortar,
+            ExtrasTools.Anotar,
+            ExtrasTools.Firmas,
+            ExtrasTools.Formulario,
+            ExtrasTools.Ocr,
+            ExtrasTools.PdfAWord,
+            ExtrasTools.PdfAExcel,
+            ExtrasTools.PdfAImagen,
+            ExtrasTools.ImagenAPdf,
+            ExtrasTools.Escanear,
+            ExtrasTools.OfficeAPdf,
+            ExtrasTools.Comparar,
+            ExtrasTools.Leer;
 }

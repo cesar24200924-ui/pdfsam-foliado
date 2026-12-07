@@ -25,9 +25,17 @@ jobs:
           cache: 'maven'
       - name: Instalar gettext
         run: sudo apt-get update && sudo apt-get install -y gettext fonts-dejavu-core p7zip-full && (sudo apt-get install -y rar || true)
+      - name: Instalar el motor de las herramientas extra (Python, sus librerías y el OCR)
+        run: |
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
+          python3 -m pip install --break-system-packages pymupdf==1.28.2 pikepdf==10.17.0 pillow openpyxl python-docx pdfplumber==0.11.10 lameenc==1.8.5
+          echo "TESSDATA_PREFIX=$(dirname $(find /usr/share/tesseract-ocr -name spa.traineddata | head -1))" >> $GITHUB_ENV
       - name: Compilar todo
         run: set -o pipefail; mvn --batch-mode -DskipTests install 2>&1 | tee compilar.log
       - name: Pruebas de Foliar e Indexar
+        timeout-minutes: 25
+        env:
+          MOTORPDF_PYTHON: python3
         if: always()
         run: set -o pipefail; xvfb-run mvn --batch-mode -Djava.awt.headless=true -pl pdfsam-tools/pdfsam-foliado test 2>&1 | tee pruebas.log
       - name: Guardar resultados en la rama "resultados"

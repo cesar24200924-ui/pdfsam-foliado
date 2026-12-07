@@ -5,7 +5,7 @@ cualquier conversación nueva (con Claude o con quien sea) lea SOLO este archivo
 programa, cómo trabajar con el usuario, cómo está hecho por dentro, qué cuidados hay que tener al programar,
 qué ya se decidió (para no volver a preguntarlo) y qué falta.
 
-Última actualización: **7 de diciembre de 2026**.
+Última actualización: **7 de diciembre de 2026** (tarde: herramientas extra).
 
 ---
 
@@ -31,7 +31,12 @@ qué ya se decidió (para no volver a preguntarlo) y qué falta.
 
 Dos versiones del mismo programa de Windows, hechas sobre **PDFsam Basic** (código abierto, Java + JavaFX),
 con cuatro herramientas agregadas para trabajo de auditoría: **Foliar**, **Indexar PDF**, un **Girar** nuevo
-con miniaturas y **Dividir por MB** (desde el 07/12/2026).
+con miniaturas y **Dividir por MB** (desde el 07/12/2026), más **22 herramientas extra** (desde el 07/12/2026,
+segunda entrega del día): Unir y organizar, Separar por texto (RTN), Comprimir (con "que quede en X MB"),
+Proteger, Quitar contraseña, Quitar links, Reparar, Propiedades, Limpiar datos ocultos, Recortar márgenes,
+Editar y anotar, Firmas y sellos, Llenar formularios, OCR, PDF a Word, PDF a Excel, PDF a imagen, Imagen a PDF,
+Escanear fotos, Word / Excel a PDF, Comparar dos PDF y Leer en voz alta (MP3). Las extras usan un **motor en
+Python que va dentro del programa** (carpeta `motor`, ver sección 4).
 
 | | Rama `main` | Rama `auditoria` |
 |---|---|---|
@@ -125,6 +130,15 @@ pdfsam-tools/pdfsam-foliado/src/main/java/org/pdfsam/tools/foliado/
 | `Config` | Lo que el programa recuerda entre usos. **Solo valores simples** (texto, número, sí/no). |
 | `ManualPanel` | El manual dentro del programa; lee el mismo HTML que viene en el portable. |
 | `VistaPrevia`, `Controles`, `Ui`, `LetrasInstaladas` | Piezas de pantalla y utilidades. |
+| `MotorExtra` | **Puente con el motor de Python** de las herramientas extra (07/12/2026). Arranca `motor/python.exe -X utf8 -u motor/servidor.py` y le habla por líneas JSON. `llamar(fn, args, progreso)` espera la respuesta mostrando el avance; cancelar = matar el proceso (`close()`), así se detiene de una vez. `compartido("consultas"/"lote"/"voz")` deja un motor abierto para consultas rápidas (se cierra al salir del programa). `porQueNoHay()` dice qué falta si no está el motor. `traducir` pasa los errores del motor a español sencillo. |
+| `Json` | Lector/escritor JSON mínimo (sin librerías) para hablar con el motor. |
+| `HerramientaSimple` | Base de las herramientas **de un solo paso** (Comprimir, Proteger, Quitar contraseña, Quitar links, OCR, Reparar, PDF a Word/Excel/imagen, Word/Excel a PDF, Limpiar datos): pantalla con "1. ¿Qué quiere procesar?" (archivos, carpeta o comprimido), "2. Opciones", vista previa, y los tres caminos: uno (guardar como), varios (carpeta) y lote (`LoteUi.procesar` con `extensiones`). Cada una solo define `trabajar(...)`. |
+| `ExtrasSimples` | Las 11 herramientas de un solo paso (clases anidadas). |
+| `ExtrasTools` | **El registro de las 22 extras** (clases `ExtrasTools$Nombre`, id `extra-…`, categoría y pantalla perezosa). |
+| `UnirOrganizarPanel` | Unir y organizar: todas las hojas de varios PDF en una vista, con color por PDF; arrastrar, girar, duplicar, quitar, deshacer; guarda con `Motor.armar`. |
+| `SepararPanel`, `CompararPanel`, `LeerPanel`, `FirmasPanel`, `RecortarPanel`, `AnotarPanel`, `FormularioPanel`, `PropiedadesPanel`, `ImagenesPanel` | Pantallas propias de las extras que necesitan ver/dibujar sobre la hoja. `ImagenesPanel(true)` es "Escanear fotos", `ImagenesPanel(false)` es "Imagen a PDF". |
+| `VisorHoja` | Hoja grande con una capa para dibujar (rectángulos, puntos, trazos); trabaja en puntos "como se ve" con el origen ARRIBA a la izquierda (como el motor de Python). Trae `ListaHojas` (miniaturas a la izquierda). |
+| `src/main/motor/` | El motor de Python: `motor_pdf.py` (todas las funciones de PDF), `lectura_voz.py` (voces y MP3), `servidor.py` (recibe los pedidos JSON y agrega las "ayudas", trabajos de varios pasos). En el portable va en `<programa>/motor/` con su propio Python. |
 | `Comprobar` | Revisión del programa ya armado: abre un comprimido y dice cuántos archivos trae. |
 | `EnviarAHerramientaRequest` | Evento (record) para el enlace entre Girar, Indexar y Foliar: lleva el `destino` (TOOL_ID), la lista de archivos, y desde el 24/11/2026 también `relativas` (ruta dentro del comprimido de origen, para cada archivo que venía de uno) y `origenes` (de qué `Lote`/comprimido original viene cada grupo, para que la pantalla destino arme un solo ZIP de salida en vez de dejar PDF sueltos). Ver "Enlace entre Girar, Indexar y Foliar" más abajo. |
 
@@ -163,6 +177,30 @@ usan el bus de eventos que ya trae PDFsam, sin tocar nada de la lógica propia d
   diálogo) todo el enlace se queda pegado para siempre sin ningún error visible. La solución: mostrar esos
   avisos con `Platform.runLater(...)`, para que se vean DESPUÉS de que el evento ya terminó de procesarse
   (ver el aviso de "Foliar trabaja un PDF a la vez" en `FoliarPanel.onEnviarAHerramienta`).
+
+### El motor de las herramientas extra (Python dentro del programa)
+
+Decidido el 07/12/2026: las extras **copian tal cual** las funciones del otro programa del usuario, así que en
+vez de reescribirlas en Java se mete su motor de Python adentro.
+
+- **Dónde está:** el código en `pdfsam-tools/pdfsam-foliado/src/main/motor/`. En Windows, el workflow
+  (`.github/motor-windows.sh`, llamado por `auditoria.yml` y `portable.yml`) arma `<programa>/motor/` con el
+  Python "de bolsillo" 3.12 (embeddable), las librerías (`pymupdf 1.28.2`, `pikepdf 10.17.0`, `pillow`,
+  `openpyxl`, `python-docx`, `pdfplumber 0.11.10`, `lameenc 1.8.5`, `pywin32`, `pyttsx3 2.98`, `comtypes`), los
+  tres `.py` y los idiomas del OCR (`tesseract/tessdata/spa|eng.traineddata`, de `tessdata_best`). El OCR lo
+  hace el Tesseract que ya trae PyMuPDF por dentro: solo hacen falta esos archivos de idioma.
+- **Cómo lo encuentra Java:** `MotorExtra.carpetaMotor()` busca `MOTORPDF_CARPETA`, `<programa>/motor`,
+  `src/main/motor` (pruebas). `python()` busca `MOTORPDF_PYTHON`, `motor/python.exe`, y si no, `python`/`python3`.
+- **Protocolo:** una línea JSON por pedido `{"id","fn","args"}`; respuestas `{"id","avance":[h,t,txt]}`,
+  `{"id","aviso":{…}}`, `{"id","ok":…}` o `{"id","error":…,"tipo":…}`. `fn` es `motor_pdf.X` o `ayudas.X`
+  (funciones de `servidor.py`). Cada pedido corre en su propio hilo. Lo que impriman las librerías va al error
+  estándar; el canal de mensajes es solo el JSON.
+- **Coordenadas:** en puntos, hoja "como se ve" (ya girada), origen arriba a la izquierda (convención de
+  PyMuPDF). `Motor.Previa.tamano(i)` da ese tamaño.
+- **El `python312._pth`** del Python de bolsillo lista `Lib\site-packages` y las carpetas de pywin32 (los `.pth`
+  no se leen solos ahí). `servidor.py` además agrega las DLL de `pywin32_system32`.
+- **En las pruebas (Linux)** `pruebas.yml` instala las mismas librerías (menos pywin32/pyttsx3) con pip y el
+  Tesseract de Ubuntu, y pone `MOTORPDF_PYTHON=python3`.
 
 ### Cómo se registra una herramienta nueva
 
@@ -343,6 +381,21 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
     estimado**: lo que garantiza el límite es la revisión del peso real después de guardar cada parte
     (`Dividir.guardarPartes`). No quitarla. Y la palabra "Curiosity" (de donde vino la idea) no va ni en el
     código ni en el manual (ver cuidado 11).
+22. **Las herramientas extra dependen de la carpeta `motor`.** Si se arma el portable sin `motor-windows.sh`,
+    el programa abre igual, pero las extras dicen "No se encontró el motor…" (`MotorExtra.porQueNoHay`).
+    Foliar, Indexar, Girar y Dividir por MB **no** usan el motor: tienen que seguir funcionando sin él.
+23. **Nunca bloquear el hilo de pantalla esperando al motor.** Todo pedido al motor va dentro de
+    `Ui.enSegundoPlano` o de un hilo aparte; la respuesta se pinta con `Platform.runLater`.
+24. **Cancelar = matar el proceso del motor** (`MotorExtra.close()`, que mata también a sus hijos, por ejemplo
+    Word abierto por COM). Por eso cada trabajo largo usa su PROPIO motor (`MotorExtra.abrir()`), no el
+    compartido.
+25. **Pruebas sin ventanas:** `Ui.sinVentanasParaPrueba = true` hace que `aviso`, `error`, `pregunta`,
+    `elegir` y `terminado` se anoten en `Ui.AVISOS_PRUEBA` en vez de esperar un clic (un `showAndWait` en una
+    prueba deja TODO el CI pegado). `ExtrasTest` lo prende y guarda lo anotado en `extras_avisos.txt`.
+26. **Dividir por MB con PDF gigantes:** `Dividir.imagenesDe` avisa el avance cada 20 hojas y se puede cancelar;
+    `comprimir` no guarda nada si no cambió ninguna imagen (o si no hay imágenes), y salta los JPG que ya son
+    livianos y del tamaño justo. Con más de `DividirPanel.HOJAS_CUADRITOS` (2.000) hojas no se crean cuadritos
+    (serían miles de nodos): se usa la barra de colores.
 
 ---
 
@@ -386,6 +439,17 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
   - Botones rápidos de 2, 5, 10, 15, 20 y 25 MB. Hoja que sola pasa el límite: "Dejarla sola" (de fábrica) o
     "Avisarme antes".
   - Por ahora **un PDF a la vez** (sin carpetas ni comprimidos).
+- **Herramientas extra** (decidido el 07/12/2026):
+  - Van **todas**, en **las dos versiones**, **en una sola entrega**, y **copiando tal cual** las funciones del
+    otro programa del usuario → por eso se metió su **motor de Python adentro** (opción que eligió).
+  - Foliar, Indexar, Girar y Dividir por MB **se quedan como están** (solo se arreglaron los pedidos de
+    Dividir: avance verde en una línea, avance con hojas y %, compresión con avance/aviso/cancelar, barra de
+    colores para PDF de más de 2.000 hojas).
+  - **"Unir y organizar"** es una herramienta **nueva aparte** (el "Unir" de PDFsam sigue igual): todas las
+    hojas de varios PDF en una sola vista, moverlas con el ratón entre PDF, y luego unir.
+  - **Word / Excel a PDF** y **PDF a Word "Exacto"** usan el Office de la computadora (todas las PCs del
+    usuario tienen Office).
+  - La palabra del otro programa **no aparece** en Auditoría PDF (ni en código, ni en manual, ni en pantallas).
 - **Carpetas descomprimidas, guardado en la misma carpeta, y PDF sueltos** (decidido el 24/11/2026):
   - La carpeta extraída al lado de un comprimido **nunca** debe quedar, bajo ninguna circunstancia, en
     ninguna de las tres herramientas (antes era al revés: se dejaba a propósito).
@@ -398,6 +462,25 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
 ---
 
 ## 9. Historial de mejoras
+
+### Entrega del 2026-12-07 (tarde) — 22 herramientas extra y arreglos de Dividir por MB
+
+**El pedido:** "copiar tal cual" todas las funciones extra de su otro programa de PDF a PDFsam y a Auditoría
+PDF, todo junto; más una herramienta nueva **Unir y organizar** (varios PDF, todas las hojas en una vista,
+mover la hoja 10 a la posición 1 o una hoja de un PDF a otro, y luego unir). Y en Dividir por MB: con un PDF de
+21.787 hojas y 800 MB la vista previa "nunca cargaba" porque se quedaba **comprimiendo** sin avance; el "95 %"
+se bajaba de línea; al guardar quería ver hojas y %.
+
+**Cómo quedó:**
+1. **Motor de Python adentro** (`src/main/motor`, `MotorExtra`, `Json`) — ver sección 4.
+2. **22 herramientas** registradas en `ExtrasTools` (ver tabla de la sección 4), cada una con su sección en el
+   manual (`#extra-…`) y preguntas frecuentes.
+3. **Dividir por MB:** línea verde de avance con barrita (`DividirPanel.ponerAvance`), textos con miles
+   ("hoja 20.776 de 21.787", `Dividir.miles`), avance al buscar imágenes, aviso naranja si el PDF ya es
+   liviano por hoja (< 60 KB/hoja), cancelar al apagar "Comprimir", saltar JPG livianos, no guardar si no
+   cambió nada, y barra de colores con más de 2.000 hojas.
+4. **Pruebas nuevas:** `ExtrasTest` (fotos de las 22 pantallas en claro, 5 en oscuro, Unir y organizar real,
+   trabajos de un paso con el motor, Comparar).
 
 ### Entrega del 2026-12-07 — Dividir por MB (herramienta nueva)
 
@@ -665,6 +748,11 @@ Las marcas (`/Type /Annot`, `/Subtype /Widget`, `/FT /Tx`) ya están y las prueb
 normal y en "Rellenar y firmar". No se puede probar desde aquí.
 
 ### 10.6 Funciones nuevas que el usuario quiere más adelante
+
+**Actualización 07/12/2026: todo lo de esta lista ya se hizo** (incluido "Comprimir hasta un peso", y también
+OCR, Separar por texto, Comparar y Firmas, que el usuario cambió de opinión y pidió). Lo de abajo queda como
+historia.
+
 Decidido el 2026-11-14: pasar estas herramientas de su otro proyecto a Auditoría PDF (y valorar si también a
 PDFsam): **Comprimir** (bajar peso), **PDF a imagen**, **Imagen a PDF**, **Escanear fotos**, **Quitar
 links**, **Reparar y Propiedades**, **Recortar márgenes** y **Leer en voz alta (exportar a MP3)**. Además:
@@ -688,6 +776,7 @@ Están en `pdfsam-tools/pdfsam-foliado/src/test/java/org/pdfsam/tools/foliado/`:
 | `NuevasTest` | comprimidos (RAR, 7z, contraseñas), leyendas que se mueven, texto editable, ZIP de salida |
 | `PantallasTest` | las pantallas de verdad (JavaFX), con fotos; corre con `xvfb` |
 | `PlantilladorTest` | el traductor de ejemplos de folio |
+| `ExtrasTest` | las 22 herramientas extra: fotos de cada pantalla (claro y oscuro), Unir y organizar (10 hojas de 2 PDF), Comprimir/Quitar links/Reparar/Limpiar/Word/Excel/imagen/OCR con el motor, Comparar |
 | `DividirTest` | Dividir por MB: nombres "parte N", peso escrito, partes que no pasan del límite (ZIP real), hoja pesada, compresión |
 
 **51 pruebas** en total. Corren solas al hacer `push` a `main`.
@@ -698,6 +787,9 @@ Sin Windows, sin Adobe, sin ratón real y sin Maven Central. Por eso:
 - Nada se compila localmente: todo va a GitHub Actions.
 - El texto editable en Adobe no está confirmado a mano (ver 10.5).
 - El portable y el instalador solo se pueden armar en el runner de Windows.
+- Las herramientas extra que dependen de Windows **no se pueden probar en el CI de Linux**: Word / Excel a PDF
+  y PDF a Word "Exacto" (Office por COM), las voces de Leer en voz alta (SAPI). En el runner de Windows solo se
+  revisa que el motor arranque, que carguen las librerías y que el OCR quede listo.
 
 **Siempre decirle al usuario con honestidad qué quedó sin probar.**
 

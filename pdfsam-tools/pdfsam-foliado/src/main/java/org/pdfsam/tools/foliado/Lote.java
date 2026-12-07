@@ -86,6 +86,8 @@ final class Lote {
     /** Pregunta la contraseña de los comprimidos que la tengan (null = se saltan). */
     Comprimidos.PideClave pide;
     final AtomicBoolean cancelar = new AtomicBoolean(false);
+    /** Qué archivos se procesan (de fábrica solo PDF; "Word / Excel a PDF" usa los de Office). */
+    List<String> extensiones = List.of(".pdf");
 
     Lote(File origen) throws IOException {
         this.origen = origen.getAbsoluteFile();
@@ -137,7 +139,8 @@ final class Lote {
                 carpetas.add(rel);
             } else {
                 archivos.add(rel);
-                if (rel.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
+                String bajo = rel.toLowerCase(Locale.ROOT);
+                if (extensiones.stream().anyMatch(bajo::endsWith)) {
                     procesables.add(rel);
                 }
             }

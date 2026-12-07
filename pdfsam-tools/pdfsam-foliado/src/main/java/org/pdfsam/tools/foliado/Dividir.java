@@ -203,6 +203,11 @@ final class Dividir {
         return bytes + " B";
     }
 
+    /** 21787 -> "21.787" (con punto de miles, como se escribe en Honduras). */
+    static String miles(long n) {
+        return String.format(Locale.ROOT, "%,d", n).replace(',', '.');
+    }
+
     /** "10", "9,5" o "9.5" -> bytes. null si no es un número mayor que cero. */
     static Long limite(String texto) {
         if (texto == null) {
@@ -250,7 +255,7 @@ final class Dividir {
                 revisar(p);
                 if (i % 5 == 0) {
                     avisar(p, desde + (hasta - desde) * i / Math.max(1, total),
-                            "Calculando qué hojas caben en cada parte… hoja " + (i + 1) + " de " + total);
+                            "Calculando las partes · hoja " + miles(i + 1) + " de " + miles(total));
                 }
                 if (medidor == null) {
                     medidor = medidorNuevo(doc);
@@ -404,7 +409,8 @@ final class Dividir {
             }
             n++;
             File salida = new File(carpeta, nombreParte(base, n) + ".pdf");
-            avisar(p, desde + (hasta - desde) * hechas / total, "Guardando " + salida.getName() + "…");
+            avisar(p, desde + (hasta - desde) * hechas / total, "Guardando las partes · parte " + n + " · hoja "
+                    + miles(hechas + 1) + " a " + miles(hechas + parte.size()) + " de " + miles(plan.hojas()));
             guardarHojas(doc, parte, salida);
             long real = salida.length();
             while (parte.size() > 1 && real > limite) {
@@ -421,8 +427,8 @@ final class Dividir {
                 } else {
                     pendientes.addFirst(sobran);
                 }
-                avisar(p, -1, salida.getName() + " se pasaba del límite: se mueven " + quitar
-                        + (quitar == 1 ? " hoja" : " hojas") + " a la parte siguiente…");
+                avisar(p, desde + (hasta - desde) * hechas / total, "Ajustando la parte " + n + " · se pasaba "
+                        + "del límite: " + quitar + (quitar == 1 ? " hoja pasa" : " hojas pasan") + " a la siguiente");
                 guardarHojas(doc, parte, salida);
                 real = salida.length();
             }
@@ -487,7 +493,7 @@ final class Dividir {
                     revisar(p);
                     File a = archivos.get(k);
                     avisar(p, desde + (hasta - desde) * k / Math.max(1, archivos.size()),
-                            "Armando el ZIP… " + a.getName());
+                            "Armando el ZIP · parte " + (k + 1) + " de " + archivos.size());
                     ZipEntry e = new ZipEntry(a.getName());
                     String n = a.getName().toLowerCase(Locale.ROOT);
                     if (n.endsWith(".pdf") || n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png")
@@ -529,24 +535,37 @@ final class Dividir {
      */
     static boolean comprimir(File entrada, String clave, Nivel nivel, File salida, Ui.Progreso p, double desde,
             double hasta) throws IOException {
+        avisar(p, desde, "Abriendo el PDF para comprimirlo…");
         try (PDDocument doc = Motor.abrir(entrada, clave)) {
             Set<COSStream> mascaras = Collections.newSetFromMap(new IdentityHashMap<>());
-            List<COSStream> imagenes = imagenesDe(doc, mascaras);
+            List<COSStream> imagenes = imagenesDe(doc, mascaras, p, desde, desde + (hasta - desde) * 0.15);
             int total = imagenes.size();
+            double d2 = desde + (hasta - desde) * 0.15;
+            if (total == 0) {
+                avisar(p, hasta, null);
+                return false; // no tiene fotos ni imágenes: no hay nada que comprimir
+            }
+            int cambiadas = 0;
             for (int k = 0; k < total; k++) {
                 revisar(p);
                 if (k % 2 == 0) {
-                    avisar(p, desde + (hasta - desde) * 0.85 * k / Math.max(1, total),
-                            "Comprimiendo imagen " + (k + 1) + " de " + total + "…");
+                    avisar(p, d2 + (hasta - d2) * 0.8 * k / Math.max(1, total),
+                            "Comprimiendo imágenes · imagen " + miles(k + 1) + " de " + miles(total));
                 }
                 try {
-                    comprimirImagen(imagenes.get(k), mascaras, nivel);
+                    if (comprimirImagen(imagenes.get(k), mascaras, nivel)) {
+                        cambiadas++;
+                    }
                 } catch (IOException | RuntimeException e) {
                     // si una imagen no se puede leer, se deja como estaba
                 }
             }
             revisar(p);
-            avisar(p, desde + (hasta - desde) * 0.9, "Guardando el PDF comprimido…");
+            if (cambiadas == 0) {
+                avisar(p, hasta, null);
+                return false; // sus imágenes ya estaban livianas: guardarlo de nuevo solo gastaría tiempo
+            }
+            avisar(p, d2 + (hasta - d2) * 0.85, "Guardando el PDF comprimido · puede tardar un poco");
             Motor.guardar(doc, salida);
         }
         avisar(p, hasta, null);
@@ -555,10 +574,27 @@ final class Dividir {
 
     /** Las imágenes que usan las hojas (cada una una sola vez), entrando también en los "formularios" internos. */
     static List<COSStream> imagenesDe(PDDocument doc, Set<COSStream> mascaras) {
+        try {
+            return imagenesDe(doc, mascaras, null, 0, 0);
+        } catch (Cancelado e) {
+            return new ArrayList<>();
+        }
+    }
+
+    /** Igual, avisando el avance hoja por hoja (con PDF de miles de hojas tarda) y dejando cancelar. */
+    static List<COSStream> imagenesDe(PDDocument doc, Set<COSStream> mascaras, Ui.Progreso p, double desde,
+            double hasta) throws Cancelado {
         Set<COSBase> vistos = Collections.newSetFromMap(new IdentityHashMap<>());
         List<COSStream> imagenes = new ArrayList<>();
         Deque<COSDictionary> recursos = new ArrayDeque<>();
+        int totalHojas = doc.getNumberOfPages(), n = 0;
         for (PDPage hoja : doc.getPages()) {
+            if (n % 20 == 0) {
+                revisar(p);
+                avisar(p, desde + (hasta - desde) * n / Math.max(1, totalHojas), "Buscando las imágenes · hoja "
+                        + miles(n + 1) + " de " + miles(totalHojas));
+            }
+            n++;
             PDResources r = hoja.getResources();
             if (r != null && r.getCOSObject() != null && vistos.add(r.getCOSObject())) {
                 recursos.add(r.getCOSObject());
@@ -626,6 +662,11 @@ final class Dividir {
         long original = s.getFilteredLength();
         if (original < 20000) {
             return false; // imágenes chiquitas: no vale la pena
+        }
+        int ancho = s.getInt(COSName.WIDTH, 0), alto = s.getInt(COSName.HEIGHT, 0);
+        if (f.contains(COSName.DCT_DECODE) && Math.max(ancho, alto) <= nivel.ladoUmbral
+                && original <= (long) ancho * alto / 8) {
+            return false; // ya es un JPG liviano y del tamaño justo: volver a comprimirlo casi no gana nada
         }
         if (s.getDictionaryObject(COSName.SMASK) instanceof COSStream sm && sm.containsKey(COSName.MATTE)) {
             return false; // transparencia especial: se deja tal cual para no cambiar los bordes
