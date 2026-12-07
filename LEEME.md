@@ -404,7 +404,8 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
     durante un arrastre nativo de JavaFX (no se pudo); por eso existe el botón "Mover a…".
 28. **Avance con tiempos:** todo pasa por `Ui.enSegundoPlano`: muestra %, "Lleva X · Faltan unos Y" (el "faltan" se
     suaviza y se recalcula con cada avance; no sale antes del 3 % ni de 3 s) y `Ui.terminado` agrega "Tardó X"
-    (`tardoUltimo`, válido 2 min). `MotorExtra` antepone "Hoja h de t" si el motor no lo trae.
+    (`tardoUltimo`, válido 2 min). Si pasan 8 s sin avisos, avisa que sigue trabajando. `Ui.abrirPrevia` abre los PDF
+    de más de 6 MB con ventanita (bucle anidado de JavaFX) en vez de congelar la pantalla; no hay % real al abrir. `MotorExtra` antepone "Hoja h de t" si el motor no lo trae.
 
 ---
 

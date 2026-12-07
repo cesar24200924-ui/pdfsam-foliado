@@ -1080,7 +1080,7 @@ class IndexarPanel extends BorderPane {
             claves.put(f, c);
         }
         try {
-            Motor.Previa p = new Motor.Previa(f, claves.get(f));
+            Motor.Previa p = Ui.abrirPrevia(this, f, claves.get(f));
             actual = k;
             editor.cambiarDocumento(f.getAbsolutePath());
             editor.setVisible(true);

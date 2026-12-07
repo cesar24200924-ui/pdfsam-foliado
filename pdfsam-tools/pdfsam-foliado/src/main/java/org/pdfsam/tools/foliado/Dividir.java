@@ -258,6 +258,7 @@ final class Dividir {
                             "Calculando las partes · hoja " + miles(i + 1) + " de " + miles(total));
                 }
                 if (medidor == null) {
+                    avisar(p, desde, "Preparando el cálculo de pesos de las " + miles(total) + " hojas…");
                     medidor = medidorNuevo(doc);
                 }
                 medidor.addPage(copiaParaMedir(doc.getPage(i)));
@@ -778,6 +779,7 @@ final class Dividir {
             Plan planHecho, File comprimido, Consulta antesDeGuardar, Ui.Progreso p) throws IOException {
         File carpetaZip = zip.getAbsoluteFile().getParentFile();
         Files.createDirectories(carpetaZip.toPath());
+        avisar(p, -1, "Preparando la carpeta de trabajo…");
         Path trabajo = Files.createTempDirectory(carpetaZip.toPath(), ".pdfsam_dividir_");
         File fuente = entrada;
         String claveFuente = clave;
@@ -804,7 +806,10 @@ final class Dividir {
             }
             File partes = trabajo.resolve("partes").toFile();
             List<Parte> listas;
+            avisar(p, -1, "Abriendo el PDF (" + textoPeso(fuente.length()) + ")… en un PDF grande este paso puede "
+                    + "tardar y no se puede medir en %");
             try (PDDocument doc = Motor.abrir(fuente, claveFuente)) {
+                avisar(p, inicio, "PDF abierto: " + miles(doc.getNumberOfPages()) + " hojas");
                 Plan plan = planHecho != null && planHecho.limite() == limite
                         && planHecho.hojas() == doc.getNumberOfPages() ? planHecho :
                         planear(doc, limite, p, inicio, inicio + (1 - inicio) * 0.35);

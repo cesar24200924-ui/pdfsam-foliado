@@ -395,7 +395,7 @@ abstract class HerramientaSimple extends BorderPane {
                 claves.put(pdf, c);
             }
             try {
-                Motor.Previa p = new Motor.Previa(pdf, c);
+                Motor.Previa p = Ui.abrirPrevia(this, pdf, c);
                 vista.abrir(p);
                 lblOrigen.setText(pdf.getName() + "  ·  " + p.hojas() + (p.hojas() == 1 ? " hoja" : " hojas")
                         + "  ·  " + Dividir.textoPeso(pdf.length()));
