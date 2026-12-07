@@ -776,6 +776,8 @@ class DividirPanel extends BorderPane {
         scrollMapa.setManaged(!gigante);
         cajaBarra.setVisible(gigante);
         cajaBarra.setManaged(gigante);
+        listaPartes.setPrefWidth(gigante ? 440 : 330); // con barra hay espacio: que se lea el peso completo
+        listaPartes.setMinWidth(gigante ? 380 : 250);
         notaPartes.setText(gigante ? "Este PDF tiene " + Dividir.miles(p.hojas()) + " hojas: en vez de un "
                 + "cuadrito por hoja se muestra la lista de partes y una barra de colores (es más rápido y se ve "
                 + "mejor). Dele clic a una parte para ver su primera hoja." : NOTA_CUADRITOS);
