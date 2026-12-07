@@ -1,0 +1,8 @@
+comprimir: 1582 bytes
+links: 2607 bytes
+reparar: 2138 bytes
+limpiar: 2274 bytes
+word: 36743 bytes
+excel: 6939 bytes
+imagen: 215557 bytes
+ocr: 236207 bytes
