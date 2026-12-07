@@ -396,6 +396,15 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
     `comprimir` no guarda nada si no cambió ninguna imagen (o si no hay imágenes), y salta los JPG que ya son
     livianos y del tamaño justo. Con más de `DividirPanel.HOJAS_CUADRITOS` (2.000) hojas no se crean cuadritos
     (serían miles de nodos): se usa la barra de colores.
+27. **Unir y organizar suelta los PDF de verdad:** `quitarPdf` → `soltar(File)` cierra la `Motor.Previa` (en `HILO`),
+    borra sus miniaturas (`imagenes`/`anchoImagen`/`pedidas` con prefijo `ruta#`) y se admiten varios en la lista.
+    Deshacer/rehacer reabren (`reabrirFaltantes`) los PDF soltados; `recibir` reabre un PDF si cambió en disco
+    (`huellas` = tamaño + fecha). Mover: `reubicar(...)` es lo único que reordena; después llama a `irA(pos)`.
+    Al arrastrar cerca del borde sube/baja solo (`autoDesplazar`, `vigilarBordes`). La rueda del ratón NO funciona
+    durante un arrastre nativo de JavaFX (no se pudo); por eso existe el botón "Mover a…".
+28. **Avance con tiempos:** todo pasa por `Ui.enSegundoPlano`: muestra %, "Lleva X · Faltan unos Y" (el "faltan" se
+    suaviza y se recalcula con cada avance; no sale antes del 3 % ni de 3 s) y `Ui.terminado` agrega "Tardó X"
+    (`tardoUltimo`, válido 2 min). `MotorExtra` antepone "Hoja h de t" si el motor no lo trae.
 
 ---
 
@@ -701,6 +710,9 @@ se cambia de uno a otro y el cambio se recuerda) y
   `OpcionesFolio`. En `FoliarPanel` hay un campo "¿O prefiere escribir un ejemplo?".
 - **Mejora 6 — Tramos por leyenda (Indexar):** clase `Tramo` y campo `OpcionesIndexar.tramos`. Si la lista de
   tramos de una leyenda está vacía, esa leyenda funciona como siempre.
+
+- **Mejora 7 (07/12/2026) — Unir y organizar + avance:** quitar y volver a subir PDF funciona; botón "Mover a…" y
+  subida automática al arrastrar; % + hoja + "Lleva/Faltan" + "Tardó" en todas las opciones. Ver cuidados 27 y 28.
 
 Las Mejoras 3 y 4 son de entregas anteriores (ver el historial de git).
 
