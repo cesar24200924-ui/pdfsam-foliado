@@ -38,6 +38,14 @@ for sub in ("pywin32_system32", os.path.join("Lib", "site-packages", "pywin32_sy
             pass
         os.environ["PATH"] = d + os.pathsep + os.environ.get("PATH", "")
 
+# pywin32 también necesita sus carpetas en la lista de búsqueda (en el Python que viene con el programa los
+# archivos .pth no se leen solos)
+_SITE = os.path.join(os.path.dirname(sys.executable), "Lib", "site-packages")
+for sub in ("win32", os.path.join("win32", "lib"), "Pythonwin"):
+    d = os.path.join(_SITE, sub)
+    if os.path.isdir(d) and d not in sys.path:
+        sys.path.append(d)
+
 # los idiomas del OCR van junto al motor
 _TESS = os.path.join(AQUI, "tesseract", "tessdata")
 if os.path.isdir(_TESS) and not os.environ.get("TESSDATA_PREFIX"):

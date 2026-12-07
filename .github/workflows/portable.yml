@@ -32,6 +32,9 @@ jobs:
       - name: Armar el programa portable
         shell: bash
         run: mvn clean install -DskipTests -Drelease -Dgpg.skip=true -Dmaven.javadoc.skip=true --batch-mode
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Preparar los archivos
         shell: bash
         run: |
@@ -42,6 +45,7 @@ jobs:
           M=../pdfsam-tools/pdfsam-foliado/src/main/resources/org/pdfsam/tools/foliado/manual
           mkdir -p "PDFsam-Foliar-Indexar/Manual"
           cp -r $M/* "PDFsam-Foliar-Indexar/Manual/"
+          (cd .. && bash .github/motor-windows.sh "armar/PDFsam-Foliar-Indexar")
           7z a -tzip "../entrega/PDFsam-Foliar-Indexar-portable.zip" "PDFsam-Foliar-Indexar" > /dev/null
           cd ..
           git archive --format=zip -o "entrega/PDFsam-Foliar-Indexar-codigo-fuente.zip" HEAD
