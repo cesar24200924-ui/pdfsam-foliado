@@ -5,7 +5,7 @@ cualquier conversación nueva (con Claude o con quien sea) lea SOLO este archivo
 programa, cómo trabajar con el usuario, cómo está hecho por dentro, qué cuidados hay que tener al programar,
 qué ya se decidió (para no volver a preguntarlo) y qué falta.
 
-Última actualización: **24 de noviembre de 2026**.
+Última actualización: **7 de diciembre de 2026**.
 
 ---
 
@@ -30,8 +30,8 @@ qué ya se decidió (para no volver a preguntarlo) y qué falta.
 ## 1. Qué es esto, en dos líneas
 
 Dos versiones del mismo programa de Windows, hechas sobre **PDFsam Basic** (código abierto, Java + JavaFX),
-con tres herramientas agregadas para trabajo de auditoría: **Foliar**, **Indexar PDF** y un **Girar** nuevo
-con miniaturas.
+con cuatro herramientas agregadas para trabajo de auditoría: **Foliar**, **Indexar PDF**, un **Girar** nuevo
+con miniaturas y **Dividir por MB** (desde el 07/12/2026).
 
 | | Rama `main` | Rama `auditoria` |
 |---|---|---|
@@ -90,7 +90,7 @@ Archivos que **sí** cambian entre ramas (y solo estos):
 | `README.md`, `pdfsam-basic/pom.xml`, `.github/workflows/*` | nombres y armado |
 | manual HTML y `ManualPanel.java`, `Config.java` | textos (dicen "el programa" en vez de "PDFsam") |
 
-**Todo lo demás es idéntico**, incluido el motor y las tres herramientas nuevas.
+**Todo lo demás es idéntico**, incluido el motor y las herramientas nuevas (también Dividir por MB).
 
 ---
 
@@ -111,6 +111,8 @@ pdfsam-tools/pdfsam-foliado/src/main/java/org/pdfsam/tools/foliado/
 | `FoliarPanel` | Pantalla de Foliar (folio 001, 002… con vista previa real). |
 | `IndexarPanel` | Pantalla de Indexar (leyendas en muchos PDF a la vez). **Es el modelo a seguir** para trabajar con listas de archivos. |
 | `GirarPanel` | Pantalla de Girar con miniaturas y lista de archivos. |
+| `Dividir` | Motor de **Dividir por MB** (07/12/2026): `planear` (qué hojas caben en cada parte, con el medidor de peso de Sejda), `guardarPartes` (guarda cada parte con el copiador de Sejda y revisa su peso REAL; si se pasa, mueve las últimas hojas a la siguiente), `empaquetarZip` (PDF guardados tal cual, sin recomprimir), `comprimir` (imágenes grandes a JPG, cada una una sola vez), nombres `nombreParte`/`nombreZip` y `dividir` (todo junto). |
+| `DividirPanel`, `DividirTool` | Pantalla y registro de **Dividir por MB** (`TOOL_ID = "dividir-tamano"`, categoría "Otras", al lado de Foliar/Indexar/Girar). La vista previa de las partes con colores está **apagada de fábrica**. |
 | `Lote` | Procesar muchos archivos: una carpeta con subcarpetas o un comprimido. `preparar()` arma la lista; `ejecutar()` procesa; `finalizar()` deja el resultado. También tiene las utilidades compartidas de ZIP. |
 | `LoteUi` | Los pasos en pantalla del lote: vista previa del árbol, lista de PDF, dónde guardar, barra de avance, resumen. |
 | `Comprimidos` | Abre ZIP, RAR (y RAR5 y en partes), 7z, TAR, GZ, BZ2, XZ, CAB, ISO y más, con el motor de 7-Zip (7-Zip-JBinding). |
@@ -331,6 +333,16 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
     `eventStudio().addAnnotatedListeners(this)`; si se manda el aviso con los archivos antes de que la pantalla
     exista, nadie lo escucha y se pierde en el aire sin ningún error. Si se agrega un cuarto botón de enlace en
     el futuro, mantener este mismo orden.
+21. **Dividir por MB usa piezas internas de Sejda** (la librería que PDFsam usa por dentro), atadas a
+    `sejda.version` = `6.0.0.M8` del `pom.xml` padre: `PagesExtractor` (copia las hojas de cada parte con sus
+    marcadores, enlaces y formularios), `ExistingPagesSizePredictor` (de SAMBox: calcula cuánto pesaría una parte
+    contando UNA vez lo compartido) y `NameResourcesDuplicator`/`ResourcesHitter`/`ResourceDictionaryCleaner`
+    (quitan de cada hoja lo que no usa). Por eso `module-info.java` tiene `requires org.sejda.impl.sambox`. Si
+    algún día se sube la versión de PDFsam/Sejda, revisar que esas clases sigan iguales (por ejemplo
+    `PagesExtractor.retain(int, TaskExecutionContext)`, al que se le pasa `null`). **El cálculo es solo un
+    estimado**: lo que garantiza el límite es la revisión del peso real después de guardar cada parte
+    (`Dividir.guardarPartes`). No quitarla. Y la palabra "Curiosity" (de donde vino la idea) no va ni en el
+    código ni en el manual (ver cuidado 11).
 
 ---
 
@@ -361,6 +373,19 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
     entró a Girar desde el menú o desde otra pantalla.
   - Las tres herramientas **deben seguir funcionando de forma completamente independiente**: el enlace es
     un atajo opcional, nunca una dependencia obligatoria entre ellas.
+- **Dividir por MB** (decidido el 07/12/2026, traído del otro programa del usuario):
+  - Va en **las dos versiones** (PDFsam y Auditoría PDF), como herramienta **aparte**: el "Dividir por
+    tamaño" de fábrica de PDFsam se queda igual. En el menú se llama **"Dividir por MB"**.
+  - Todas las partes salen **en un solo ZIP**: `nombre partes.zip` con `nombre parte 1.pdf`, `nombre parte
+    2.pdf`… La palabra "parte"/"partes" copia el estilo del nombre: TODO MAYÚSCULAS → `PARTE`, todo minúsculas
+    → `parte`, mezclado → `Parte`.
+  - **Comprimir antes de dividir** se incluye (Baja/Media/Alta), **apagado de fábrica** (siempre empieza
+    apagado; el nivel sí se recuerda).
+  - La **vista previa de las partes con colores** se incluye como opción, **apagada de fábrica** ("divide y
+    listo"). Siempre empieza apagada.
+  - Botones rápidos de 2, 5, 10, 15, 20 y 25 MB. Hoja que sola pasa el límite: "Dejarla sola" (de fábrica) o
+    "Avisarme antes".
+  - Por ahora **un PDF a la vez** (sin carpetas ni comprimidos).
 - **Carpetas descomprimidas, guardado en la misma carpeta, y PDF sueltos** (decidido el 24/11/2026):
   - La carpeta extraída al lado de un comprimido **nunca** debe quedar, bajo ninguna circunstancia, en
     ninguna de las tres herramientas (antes era al revés: se dejaba a propósito).
@@ -373,6 +398,40 @@ Si solo pide el código fuente, un solo ZIP (o uno por programa) con el código,
 ---
 
 ## 9. Historial de mejoras
+
+### Entrega del 2026-12-07 — Dividir por MB (herramienta nueva)
+
+**El pedido:** traer de su otro programa la opción de "dividir el PDF en un máximo de megas" como herramienta
+independiente, igual que Girar, Indexar y Foliar, en PDFsam y en Auditoría PDF. Respuestas del usuario: en las
+dos versiones; todas las partes en un solo ZIP con el nombre + "parte N"; con la opción de comprimir antes; y
+la vista previa con colores **como opción que venga apagada**.
+
+**Cómo quedó (`Dividir`, `DividirPanel`, `DividirTool`):**
+1. **Plan:** hoja por hoja se va llenando la parte con el medidor de peso de Sejda (el mismo del "Dividir por
+   tamaño" de fábrica), que cuenta una sola vez las imágenes/letras compartidas y no cuenta lo que la hoja no
+   usa. Cuando la hoja siguiente ya no cabe, empieza otra parte. Una hoja que sola pasa el límite va sola.
+2. **Guardar:** cada parte se guarda con `PagesExtractor` (conserva marcadores, enlaces y formularios) y se mide
+   su peso real; si se pasa, se le quitan de un solo las hojas que sobran (proporcional, +15 %) y pasan al
+   principio de la parte siguiente. Esa es la mejora sobre el de fábrica, que puede pasarse del límite.
+3. **ZIP:** `empaquetarZip` guarda los PDF con `STORED` (ya vienen comprimidos), en un temporal al lado y
+   después lo pone en su lugar. Las partes se arman en una carpeta temporal `.pdfsam_dividir_*` al lado del ZIP
+   que se borra siempre (también al cancelar o si falla).
+4. **Comprimir (opcional):** recorre las imágenes que usan las hojas (también dentro de formularios internos),
+   cada una una sola vez; salta máscaras, 1 bit, JBIG2/CCITT/JPX, las chicas (<20 KB) y las de transparencia con
+   `/Matte`; achica a 150/120/90 ppp de hoja carta según el nivel y guarda en JPG si así pesa al menos 10 % menos.
+   Si el PDF entero no queda más liviano, se divide el original.
+5. **Pantalla:** peso con botones rápidos, hoja pesada, comprimir (apagado), nombre con ejemplo en vivo, y
+   "Ver las partes con colores" (apagado). Encendido: calcula en segundo plano (se cancela solo si se cambia
+   algo) y muestra la lista de partes y un mapa con un cuadrito por hoja; ese mismo plan se usa al guardar.
+   Todo con cintitas de ayuda.
+6. **Manual:** sección nueva 12 (paso a paso) y preguntas frecuentes de "Dividir por MB"; la de preguntas
+   frecuentes pasó a ser la 13. Botón "Dividir por MB" en la barra del manual.
+7. **Pruebas:** `DividirTest` (nombres, peso escrito, partes que no pasan del límite con el ZIP real, lo
+   compartido contado una vez, hoja pesada sola y "avisarme", compresión) y `PantallasTest.dividir` (fotos en
+   tema claro y oscuro, con y sin la vista previa de las partes).
+
+**Lo que no se pudo probar desde aquí:** el uso real en Windows con PDF del usuario (escaneos grandes de
+cientos de hojas) y abrir las partes en Adobe.
 
 ### Entrega del 2026-11-24 (tarde) — Doble clic al cambiar de pantalla, lista escondida, y aviso de archivos descartados
 
@@ -610,8 +669,9 @@ Decidido el 2026-11-14: pasar estas herramientas de su otro proyecto a Auditorí
 PDFsam): **Comprimir** (bajar peso), **PDF a imagen**, **Imagen a PDF**, **Escanear fotos**, **Quitar
 links**, **Reparar y Propiedades**, **Recortar márgenes** y **Leer en voz alta (exportar a MP3)**. Además:
 
-- Agregar un **"Dividir por tamaño"** nuevo (más exacto, con botones rápidos de MB y vista previa por
-  colores) como herramienta **separada**, sin tocar el que ya trae PDFsam: quedan los dos.
+- ~~Agregar un **"Dividir por tamaño"** nuevo~~ → **hecho el 07/12/2026** como **"Dividir por MB"** (ver
+  sección 9). Quedaría para después, si lo pide: dividir una carpeta o comprimido completo (cada PDF en su
+  ZIP de partes), un botón "Ir a Dividir" desde Girar, y otros modos (por rangos, cada N hojas).
 - Agregar **"Comprimir hasta un peso"** ("que quede en 5 MB") como opción nueva dentro de Comprimir, sin
   tocar baja/media/alta.
 - Decidió **NO** agregar por ahora nada de OCR, Separar por texto, Comparar ni Firmas.
@@ -628,6 +688,7 @@ Están en `pdfsam-tools/pdfsam-foliado/src/test/java/org/pdfsam/tools/foliado/`:
 | `NuevasTest` | comprimidos (RAR, 7z, contraseñas), leyendas que se mueven, texto editable, ZIP de salida |
 | `PantallasTest` | las pantallas de verdad (JavaFX), con fotos; corre con `xvfb` |
 | `PlantilladorTest` | el traductor de ejemplos de folio |
+| `DividirTest` | Dividir por MB: nombres "parte N", peso escrito, partes que no pasan del límite (ZIP real), hoja pesada, compresión |
 
 **51 pruebas** en total. Corren solas al hacer `push` a `main`.
 
