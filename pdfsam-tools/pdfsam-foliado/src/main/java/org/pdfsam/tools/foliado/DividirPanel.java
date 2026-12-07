@@ -28,6 +28,8 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Pane;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -89,6 +91,13 @@ class DividirPanel extends BorderPane {
     private final CheckBox verPartes = new CheckBox("Ver las partes con colores antes de guardar");
     private final Label lblArchivo = new Label("");
     private final Label lblResumen = new Label("");
+    /** El avance mientras calcula: una sola línea verde con su barrita. */
+    private final ProgressBar barraAvance = new ProgressBar(0);
+    private final Label lblAvance = new Label("");
+    private final HBox filaAvance = new HBox(8, barraAvance, lblAvance);
+    /** Aviso de que comprimir casi no va a bajar el peso (PDF que ya es liviano por hoja). */
+    private final Label avisoComprimir = Controles.nota("");
+    private int hojasArchivo;
     private final Button btnDividir;
     private final VistaPrevia vista;
 
@@ -96,6 +105,28 @@ class DividirPanel extends BorderPane {
     private final VBox cajaPartes;
     private final ListView<Integer> listaPartes = new ListView<>();
     private final FlowPane mapa = new FlowPane(3, 3);
+    /** Con PDF gigantes (más de 2.000 hojas) en vez de un cuadrito por hoja va una barra de colores. */
+    static final int HOJAS_CUADRITOS = 2000;
+    private final Pane barraColores = new Pane() {
+        @Override
+        protected void layoutChildren() {
+            if (plan == null || plan.hojas() == 0) {
+                return;
+            }
+            double ancho = getWidth(), alto = getHeight();
+            int desde = 0;
+            for (int k = 0; k < getChildren().size() && k < plan.cantidad(); k++) {
+                int n = plan.partes().get(k).size();
+                double x0 = Math.floor(ancho * desde / plan.hojas());
+                double x1 = Math.floor(ancho * (desde + n) / plan.hojas());
+                getChildren().get(k).resizeRelocate(x0, 0, Math.max(2, x1 - x0), alto);
+                desde += n;
+            }
+        }
+    };
+    private final Label notaPartes = Controles.nota("");
+    private final ScrollPane scrollMapa = new ScrollPane(mapa);
+    private final VBox cajaBarra = new VBox(4);
     private final List<Label> cuadritos = new ArrayList<>();
     private final PauseTransition espera = new PauseTransition(Duration.millis(600));
     private final AtomicLong turno = new AtomicLong();
@@ -199,7 +230,11 @@ class DividirPanel extends BorderPane {
         if (nivel.getSelectedToggle() == null) {
             niveles.get(1).setSelected(true);
         }
-        VBox pComprimir = Controles.bloque(comprimir, filaNivel, Controles.nota(
+        avisoComprimir.setStyle("-fx-text-fill: #b35900; -fx-font-weight: bold;");
+        avisoComprimir.setMinHeight(Region.USE_PREF_SIZE);
+        avisoComprimir.setVisible(false);
+        avisoComprimir.setManaged(false);
+        VBox pComprimir = Controles.bloque(comprimir, filaNivel, avisoComprimir, Controles.nota(
                 "Apagado = las partes quedan con la calidad original. Encendido = salen menos partes, pero las "
                         + "imágenes pierden algo de calidad."));
 
@@ -249,7 +284,20 @@ class DividirPanel extends BorderPane {
         manual.setMaxWidth(Double.MAX_VALUE);
         manual.setTooltip(ayuda("Abre el manual en la parte de \"Dividir por MB\", con el paso a paso y las "
                 + "preguntas frecuentes."));
-        VBox abajo = new VBox(6, lblResumen, btnDividir, manual);
+        barraAvance.setPrefWidth(90);
+        barraAvance.setMinWidth(90);
+        barraAvance.setPrefHeight(14);
+        barraAvance.setStyle("-fx-accent: #2e9e44;");
+        lblAvance.setStyle("-fx-text-fill: #2e9e44; -fx-font-weight: bold;");
+        lblAvance.setMinWidth(0);
+        lblAvance.setTextOverrun(javafx.scene.control.OverrunStyle.CENTER_ELLIPSIS);
+        HBox.setHgrow(lblAvance, Priority.ALWAYS);
+        lblAvance.setMaxWidth(Double.MAX_VALUE);
+        filaAvance.setAlignment(Pos.CENTER_LEFT);
+        filaAvance.setPadding(new Insets(4, 8, 4, 8));
+        filaAvance.setStyle("-fx-background-color: rgba(46,158,68,0.12); -fx-background-radius: 6;");
+        mostrarAvance(false);
+        VBox abajo = new VBox(6, filaAvance, lblResumen, btnDividir, manual);
         abajo.setPadding(new Insets(8));
         VBox izq = new VBox(scroll, abajo);
         izq.setPrefWidth(420);
@@ -299,17 +347,26 @@ class DividirPanel extends BorderPane {
         });
         listaPartes.setTooltip(ayuda("Cada renglón es un archivo que va a salir dentro del ZIP: qué hojas lleva y "
                 + "cuánto se calcula que pesa. Dele clic para ver su primera hoja."));
-        ScrollPane scrollMapa = new ScrollPane(mapa);
         scrollMapa.setFitToWidth(true);
         scrollMapa.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         mapa.setPadding(new Insets(4));
         HBox.setHgrow(scrollMapa, Priority.ALWAYS);
-        HBox fila = new HBox(8, listaPartes, scrollMapa);
+        barraColores.setPrefHeight(46);
+        barraColores.setMinHeight(46);
+        barraColores.setStyle("-fx-border-color: #888888; -fx-border-width: 1;");
+        Label notaBarra = Controles.nota("La barra es el PDF completo, de la hoja 1 (izquierda) a la última "
+                + "(derecha). Cada color es una parte; lo ancho de cada color es cuántas hojas lleva. Pase el mouse "
+                + "para ver sus hojas y dele clic para ver su primera hoja.");
+        notaBarra.setMinHeight(Region.USE_PREF_SIZE);
+        cajaBarra.getChildren().addAll(barraColores, notaBarra);
+        cajaBarra.setPadding(new Insets(6, 4, 4, 4));
+        HBox.setHgrow(cajaBarra, Priority.ALWAYS);
+        cajaBarra.setVisible(false);
+        cajaBarra.setManaged(false);
+        HBox fila = new HBox(8, listaPartes, scrollMapa, cajaBarra);
         VBox.setVgrow(fila, Priority.ALWAYS);
         Label tituloPartes = Controles.titulo("Cómo quedan las partes — cada color es un archivo distinto");
-        Label notaPartes = Controles.nota("Cada cuadrito es una hoja (con su número), del color de su parte. "
-                + "⚠ con borde naranja = hoja que sola pesa más que el límite. Dele clic a un cuadrito o a una parte "
-                + "para ver esa hoja.");
+        notaPartes.setText(NOTA_CUADRITOS);
         notaPartes.setMinHeight(Region.USE_PREF_SIZE);
         tituloPartes.setMinHeight(Region.USE_PREF_SIZE);
         cajaPartes = new VBox(4, tituloPartes, notaPartes, fila);
@@ -335,6 +392,11 @@ class DividirPanel extends BorderPane {
         });
         comprimir.selectedProperty().addListener((o, a, b) -> {
             niveles.forEach(r -> r.setDisable(!b));
+            revisarComprimir();
+            if (!b) {
+                turno.incrementAndGet(); // si estaba comprimiendo para la vista previa, se detiene ya
+                mostrarAvance(false);
+            }
             alCambiarOpcion();
         });
         nivel.selectedToggleProperty().addListener((o, a, b) -> {
@@ -348,10 +410,60 @@ class DividirPanel extends BorderPane {
                 calcular();
             } else {
                 turno.incrementAndGet(); // si estaba calculando, se deja
+                mostrarAvance(false);
                 lblResumen.setText(archivo == null ? "" : "Las partes se calculan al darle a \"Dividir y guardar\".");
             }
         });
         mostrarEjemplo();
+    }
+
+    private static final String NOTA_CUADRITOS = "Cada cuadrito es una hoja (con su número), del color de su "
+            + "parte. ⚠ con borde naranja = hoja que sola pesa más que el límite. Dele clic a un cuadrito o a una "
+            + "parte para ver esa hoja.";
+
+    /** Muestra u oculta la línea verde de avance. */
+    private void mostrarAvance(boolean si) {
+        filaAvance.setVisible(si);
+        filaAvance.setManaged(si);
+        if (!si) {
+            barraAvance.setProgress(0);
+            lblAvance.setText("");
+        }
+    }
+
+    /** Pone el avance en la línea verde: "21 %  ·  Calculando las partes · hoja 4.500 de 21.787". */
+    private void ponerAvance(double fraccion, String texto) {
+        mostrarAvance(true);
+        if (fraccion < 0) {
+            barraAvance.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
+        } else {
+            barraAvance.setProgress(Math.min(1, fraccion));
+        }
+        String pct = fraccion >= 0 ? Math.round(Math.min(1, fraccion) * 100) + " %  ·  " : "";
+        lblAvance.setText(pct + texto);
+        Tooltip t = lblAvance.getTooltip();
+        if (t == null) {
+            lblAvance.setTooltip(ayuda(pct + texto));
+        } else {
+            t.setText(pct + texto);
+        }
+    }
+
+    /** Revisa si comprimir vale la pena con este PDF y, si no, lo avisa debajo de la casilla. */
+    private void revisarComprimir() {
+        boolean avisar = false;
+        if (archivo != null && hojasArchivo > 0 && comprimir.isSelected()) {
+            long porHoja = archivo.length() / hojasArchivo;
+            if (porHoja < 60 * 1024) {
+                avisar = true;
+                avisoComprimir.setText("⚠ Este PDF ya es liviano: pesa unos " + Math.max(1, porHoja / 1024)
+                        + " KB por hoja. Comprimir casi no le va a bajar el peso y" + (hojasArchivo > 2000 ?
+                        " con " + Dividir.miles(hojasArchivo) + " hojas tarda bastante" : " tarda")
+                        + ". Le conviene dejar esta casilla apagada.");
+            }
+        }
+        avisoComprimir.setVisible(avisar);
+        avisoComprimir.setManaged(avisar);
     }
 
     private static Tooltip ayuda(String texto) {
@@ -440,6 +552,9 @@ class DividirPanel extends BorderPane {
             lblArchivo.setText(pdf.getName() + "  ·  " + p.hojas() + (p.hojas() == 1 ? " hoja" : " hojas") + "  ·  "
                     + Dividir.textoPeso(pdf.length()));
             nombre.setText(Motor.sinExtension(pdf.getName()));
+            hojasArchivo = p.hojas();
+            mostrarAvance(false);
+            revisarComprimir();
             btnDividir.setDisable(false);
             if (verPartes.isSelected()) {
                 calcular();
@@ -515,6 +630,7 @@ class DividirPanel extends BorderPane {
         Long limite = Dividir.limite(mb.getText());
         if (limite == null) {
             lblResumen.setText("Escriba cuántos MB puede pesar cada parte (por ejemplo 10).");
+            mostrarAvance(false);
             mostrarPlan(null);
             return;
         }
@@ -522,7 +638,8 @@ class DividirPanel extends BorderPane {
         File entrada = archivo;
         String c = clave;
         Dividir.Nivel n = nivelElegido();
-        lblResumen.setText(n == null ? "Calculando las partes…" : "Comprimiendo y calculando las partes…");
+        lblResumen.setText("");
+        ponerAvance(-1, n == null ? "Calculando las partes…" : "Comprimiendo y calculando las partes…");
         Ui.Progreso avance = new Ui.Progreso() {
             private long ultimo;
 
@@ -533,10 +650,9 @@ class DividirPanel extends BorderPane {
                     return;
                 }
                 ultimo = ahora;
-                String pct = fraccion >= 0 ? " " + Math.round(Math.min(1, fraccion) * 100) + " %" : "";
                 Platform.runLater(() -> {
                     if (turno.get() == t && texto != null) {
-                        lblResumen.setText(texto + pct);
+                        ponerAvance(fraccion, texto);
                     }
                 });
             }
@@ -587,6 +703,7 @@ class DividirPanel extends BorderPane {
                     planArchivo = entrada;
                     planLimite = limite;
                     planNivel = n;
+                    mostrarAvance(false);
                     mostrarPlan(nuevo);
                     resumen(nuevo, entrada, usado, n);
                 });
@@ -595,6 +712,7 @@ class DividirPanel extends BorderPane {
             } catch (Exception e) {
                 Platform.runLater(() -> {
                     if (turno.get() == t) {
+                        mostrarAvance(false);
                         mostrarPlan(null);
                         lblResumen.setText("No se pudo calcular: " + Ui.textoError(e));
                     }
@@ -642,6 +760,7 @@ class DividirPanel extends BorderPane {
     private void mostrarPlan(Dividir.Plan p) {
         mapa.getChildren().clear();
         cuadritos.clear();
+        barraColores.getChildren().clear();
         listaPartes.getItems().clear();
         if (p == null) {
             rotular();
@@ -652,6 +771,39 @@ class DividirPanel extends BorderPane {
             partes.add(k);
         }
         listaPartes.getItems().setAll(partes);
+        boolean gigante = p.hojas() > HOJAS_CUADRITOS;
+        scrollMapa.setVisible(!gigante);
+        scrollMapa.setManaged(!gigante);
+        cajaBarra.setVisible(gigante);
+        cajaBarra.setManaged(gigante);
+        notaPartes.setText(gigante ? "Este PDF tiene " + Dividir.miles(p.hojas()) + " hojas: en vez de un "
+                + "cuadrito por hoja se muestra la lista de partes y una barra de colores (es más rápido y se ve "
+                + "mejor). Dele clic a una parte para ver su primera hoja." : NOTA_CUADRITOS);
+        if (gigante) {
+            for (int k = 0; k < p.cantidad(); k++) {
+                int parte = k;
+                List<Integer> hojas = p.partes().get(k);
+                Region r = new Region();
+                boolean pesada = hojas.size() == 1 && p.pesadas().contains(hojas.get(0));
+                r.setStyle("-fx-background-color: " + FUERTES[k % FUERTES.length] + "; -fx-border-color: "
+                        + (pesada ? "#e67e00" : FONDOS[k % FONDOS.length]) + "; -fx-border-width: "
+                        + (pesada ? "2" : "0 1 0 0") + ";");
+                Tooltip.install(r, new Tooltip("Parte " + (k + 1) + " · " + textoHojas(hojas) + " ("
+                        + Dividir.miles(hojas.size()) + (hojas.size() == 1 ? " hoja" : " hojas") + ") · ≈ "
+                        + Dividir.textoPeso(p.pesos().get(k)) + (pesada ? "\n⚠ Esta hoja sola pesa más que el "
+                        + "límite." : "")));
+                r.setOnMouseClicked(e -> {
+                    listaPartes.getSelectionModel().select(Integer.valueOf(parte));
+                    listaPartes.scrollTo(parte);
+                    vista.irA(hojas.get(0));
+                });
+                r.setCursor(javafx.scene.Cursor.HAND);
+                barraColores.getChildren().add(r);
+            }
+            barraColores.requestLayout();
+            rotular();
+            return;
+        }
         for (int i = 0; i < p.hojas(); i++) {
             int hoja = i;
             Label q = new Label(String.valueOf(i + 1) + (p.pesadas().contains(i) ? " ⚠" : ""));
