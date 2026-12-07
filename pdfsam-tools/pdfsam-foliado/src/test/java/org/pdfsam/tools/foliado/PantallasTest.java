@@ -268,6 +268,59 @@ class PantallasTest {
     }
 
     @Test
+    void dividir() throws Exception {
+        File dir = Files.createTempDirectory("pp").toFile();
+        File pdf = DividirTest.pdfPesado(dir, "balanza.pdf", 18, 5);
+        DividirPanel panel = enFx(DividirPanel::new);
+        Scene s = enFx(() -> escena(panel));
+        foto(s, "pantalla_dividir_vacia.png");
+        enFx(() -> {
+            panel.recibir(List.of(pdf));
+            return null;
+        });
+        Thread.sleep(1500);
+        foto(s, "pantalla_dividir.png");
+        Thread.sleep(2000);
+        foto(s, "pantalla_dividir.png");
+        foto(s, "manual_dividir.png");
+        // de fábrica la vista previa de las partes está apagada: no se calcula nada
+        assertNull(panel.planParaPrueba());
+        enFx(() -> {
+            panel.verPartesParaPrueba("1,5");
+            return null;
+        });
+        Dividir.Plan plan = esperar(panel::planParaPrueba, java.util.Objects::nonNull, 90000);
+        org.junit.jupiter.api.Assertions.assertNotNull(plan, "no se calculó el plan de las partes");
+        assertTrue(plan.cantidad() >= 3, "partes: " + plan.cantidad());
+        assertTrue(plan.pesadas().contains(5), "la hoja 6 sola pasa el límite");
+        Thread.sleep(1500);
+        foto(s, "pantalla_dividir_partes.png");
+        Thread.sleep(1500);
+        foto(s, "pantalla_dividir_partes.png");
+        foto(s, "manual_dividir_partes.png");
+
+        // tema oscuro: que se lea igual
+        DividirPanel oscuro = enFx(DividirPanel::new);
+        Scene so = enFx(() -> {
+            try {
+                return escenaOscura(oscuro);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+        enFx(() -> {
+            oscuro.recibir(List.of(pdf));
+            oscuro.verPartesParaPrueba("1,5");
+            return null;
+        });
+        esperar(oscuro::planParaPrueba, java.util.Objects::nonNull, 90000);
+        Thread.sleep(1500);
+        foto(so, "oscuro_dividir.png");
+        Thread.sleep(1500);
+        foto(so, "oscuro_dividir.png");
+    }
+
+    @Test
     void manual() throws Exception {
         ManualPanel panel = enFx(ManualPanel::new);
         Scene s = enFx(() -> escena(panel));
@@ -280,6 +333,12 @@ class PantallasTest {
         });
         Thread.sleep(500);
         foto(s, "pantalla_manual_girar.png");
+        enFx(() -> {
+            panel.ir("dividir");
+            return null;
+        });
+        Thread.sleep(500);
+        foto(s, "pantalla_manual_dividir.png");
     }
 
     @Test

@@ -90,10 +90,11 @@ class ManualPanel extends BorderPane {
         Button foliar = Ui.boton("Foliar", () -> ir("foliar"));
         Button indexar = Ui.boton("Indexar", () -> ir("indexar"));
         Button girar = Ui.boton("Girar", () -> ir("girar"));
+        Button dividir = Ui.boton("Dividir por MB", () -> ir("dividir"));
         Button faq = Ui.boton("Preguntas frecuentes", () -> ir("faq"));
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);
-        HBox barra = new HBox(6, inicio, foliar, indexar, girar, faq, espacio, navegador);
+        HBox barra = new HBox(6, inicio, foliar, indexar, girar, dividir, faq, espacio, navegador);
         barra.setAlignment(Pos.CENTER_LEFT);
         barra.setPadding(new Insets(8));
         barra.setStyle("-fx-background-color: #f1f5fb; -fx-border-color: transparent transparent #d6dde8 transparent;");
