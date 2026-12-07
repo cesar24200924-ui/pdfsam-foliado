@@ -504,7 +504,7 @@ final class Ui {
             cancelar.set(true);
         });
         final long inicio = System.currentTimeMillis();
-        final double[] estado = { -1, 0 }; // última fracción y último cálculo de "faltan" (suavizado)
+        final double[] estado = { -1, 0, System.currentTimeMillis() }; // última fracción y último cálculo de "faltan" (suavizado)
         Runnable ponerTiempo = () -> {
             long llevaMs = System.currentTimeMillis() - inicio;
             String txt = llevaMs < 1500 ? "" : "Lleva " + duracion(llevaMs);
@@ -514,6 +514,9 @@ final class Ui {
                 // se suaviza para que no salte de un lado a otro; se va corrigiendo con cada avance
                 estado[1] = estado[1] <= 0 ? faltan : estado[1] * 0.7 + faltan * 0.3;
                 txt += " · Faltan unos " + duracion(Math.round(estado[1] / 5000.0) * 5000L);
+            }
+            if (System.currentTimeMillis() - (long) estado[2] > 8000) {
+                txt += "\nSigue trabajando en este paso (no se puede medir en %). No está pegado: espere.";
             }
             tiempo.setText(txt);
         };
@@ -527,6 +530,7 @@ final class Ui {
             @Override
             public void poner(double fraccion, String texto) {
                 long ahora = System.currentTimeMillis();
+                estado[2] = ahora;
                 if (ahora - ultimo < 80 && fraccion < 1) {
                     return;
                 }
@@ -579,6 +583,37 @@ final class Ui {
         hilo.setDaemon(true);
         hilo.start();
         s.show();
+    }
+
+    /**
+     * Abre un PDF mostrando la ventanita de avance (con el tiempo que lleva) si es grande, sin congelar la ventana.
+     * Espera el resultado como una llamada normal. Abrir un PDF no da un % real, así que se muestra el peso y el tiempo.
+     */
+    static Motor.Previa abrirPrevia(Node n, File pdf, String clave) throws IOException {
+        if (!Platform.isFxApplicationThread() || sinVentanasParaPrueba || pdf.length() < 6L * 1024 * 1024) {
+            return new Motor.Previa(pdf, clave);
+        }
+        Object[] res = new Object[2];
+        Object llave = new Object();
+        enSegundoPlano(n, "Abriendo el PDF", false, p -> {
+            p.poner(-1, pdf.getName() + " (" + Dividir.textoPeso(pdf.length()) + ")\nLeyendo las hojas… en un PDF "
+                    + "grande puede tardar; este paso no se puede medir en %.");
+            return new Motor.Previa(pdf, clave);
+        }, r -> {
+            res[0] = r;
+            Platform.exitNestedEventLoop(llave, null);
+        }, e -> {
+            res[1] = e;
+            Platform.exitNestedEventLoop(llave, null);
+        });
+        Platform.enterNestedEventLoop(llave);
+        if (res[1] instanceof IOException io) {
+            throw io;
+        }
+        if (res[1] instanceof Exception ex) {
+            throw new IOException(textoError(ex), ex);
+        }
+        return (Motor.Previa) res[0];
     }
 
     private static long duracionUltima, finDuracion;

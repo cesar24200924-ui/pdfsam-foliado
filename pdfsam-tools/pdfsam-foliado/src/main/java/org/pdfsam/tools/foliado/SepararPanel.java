@@ -190,7 +190,7 @@ class SepararPanel extends BorderPane {
             }
         }
         try {
-            Motor.Previa p = new Motor.Previa(pdf, c);
+            Motor.Previa p = Ui.abrirPrevia(this, pdf, c);
             vista.abrir(p);
             archivo = pdf;
             clave = c;
