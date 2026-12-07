@@ -915,6 +915,7 @@ class UnirOrganizarPanel extends BorderPane {
     }
 
     // --- subir o bajar solo cuando se arrastra una hoja cerca del borde
+    private double velocidad = 0;
     private final javafx.animation.Timeline autoDesplazar = new javafx.animation.Timeline(
             new javafx.animation.KeyFrame(javafx.util.Duration.millis(25), e -> {
                 double alto = cuadricula.getBoundsInLocal().getHeight();
@@ -923,8 +924,6 @@ class UnirOrganizarPanel extends BorderPane {
                     scroll.setVvalue(Math.max(0, Math.min(1, scroll.getVvalue() + velocidad / (alto - vista))));
                 }
             }));
-    private double velocidad = 0;
-
     private void vigilarBordes(javafx.scene.input.DragEvent e) {
         if (origenArrastre < 0) {
             velocidad = 0;
