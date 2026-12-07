@@ -63,6 +63,8 @@ jobs:
           for f in "prueba.7z SAR2025" prueba.zip prueba.tar.gz; do
             "$A/runtime/bin/java.exe" -p "$A/app/mods" -m org.pdfsam.tools.foliado/org.pdfsam.tools.foliado.Comprobar $f
           done
+          # las herramientas extra: el programa armado encuentra su motor y el OCR lee una hoja escaneada
+          "$A/runtime/bin/java.exe" -p "$A/app/mods" -m org.pdfsam.tools.foliado/org.pdfsam.tools.foliado.Comprobar --motor
       - name: Instalar WiX (para el instalador)
         shell: bash
         run: |
