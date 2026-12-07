@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Las herramientas extra: que cada pantalla abra (con foto clara y oscura) y que el motor haga los trabajos. */
+@org.junit.jupiter.api.Timeout(value = 5, unit = java.util.concurrent.TimeUnit.MINUTES)
 class ExtrasTest {
 
     static final List<Tool> TODAS = List.of(new ExtrasTools.UnirOrganizar(), new ExtrasTools.Separar(),
@@ -42,6 +43,14 @@ class ExtrasTest {
     static void iniciar() throws Exception {
         PantallasTest.iniciar();
         MotorTest.SALIDA.mkdirs();
+        Ui.sinVentanasParaPrueba = true; // los avisos se anotan en vez de esperar un clic
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void terminar() throws Exception {
+        Ui.sinVentanasParaPrueba = false;
+        Files.writeString(new File(MotorTest.SALIDA, "extras_avisos.txt").toPath(),
+                String.join("\n", Ui.AVISOS_PRUEBA));
     }
 
     static boolean hayMotor() {

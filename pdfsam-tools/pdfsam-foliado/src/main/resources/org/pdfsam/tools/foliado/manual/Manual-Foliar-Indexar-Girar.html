@@ -44,6 +44,7 @@ Los PDF originales <b>nunca</b> se modifican: el resultado siempre se guarda apa
   <li><a href="#mover">Mover cada leyenda de Indexar por separado</a></li>
   <li><a href="#editable">Texto editable en Adobe (Rellenar y firmar)</a></li>
   <li><a href="#dividir">Dividir por MB — partes que no pasen de un peso</a></li>
+  <li><a href="#extras">Herramientas extra — cómo se usan todas</a> (Unir y organizar, Comprimir, OCR, Word, Excel, firmas, comparar, leer en voz alta y más)</li>
   <li><a href="#faq">Preguntas frecuentes</a></li>
 </ol>
 </div>
@@ -383,6 +384,7 @@ También puede <b>arrastrar</b> los PDF, la carpeta o el comprimido a la pantall
 <tr><td><b>Media</b> (recomendada)</td><td>Las imágenes se siguen leyendo bien y el peso baja bastante.</td></tr>
 <tr><td><b>Alta</b></td><td>El peso baja lo más posible, pero las imágenes se ven más borrosas. Para límites muy chicos.</td></tr>
 </table>
+<div class="ojo"><b>Aviso naranja:</b> si el PDF ya es liviano por hoja (menos de unos 60 KB por hoja, por ejemplo 800 MB en 21.000 hojas), al marcar la casilla sale un aviso naranja: comprimir casi no le bajaría el peso y con tantas hojas tardaría mucho, así que conviene dejarla apagada.</div>
 <p>Cada imagen se comprime <b>una sola vez</b>, aunque se use en cientos de hojas (por ejemplo un logo o un sello). Si comprimir no lo hace más liviano (pasa con PDF que ya vienen comprimidos), el programa lo nota y divide el original, con su calidad.</p>
 
 <h3>Paso 4 — El nombre de las partes</h3>
@@ -402,20 +404,171 @@ También puede <b>arrastrar</b> los PDF, la carpeta o el comprimido a la pantall
 <ul>
   <li>A la izquierda, la <b>lista de partes</b>: cada renglón es un archivo, con su color, qué hojas lleva y cuánto pesará (por ejemplo <i>Parte 2 · hojas 41 a 87 · ≈ 9,8 MB</i>). Dele clic y ve la primera hoja de esa parte.</li>
   <li>A la derecha, el <b>mapa de hojas</b>: un cuadrito por hoja, con su número, pintado del color de su parte. Dele clic a un cuadrito y ve esa hoja en grande.</li>
+  <li>Con PDF <b>gigantes</b> (más de 2.000 hojas), en vez de cuadritos sale una <b>barra de colores</b>: es el PDF completo de la hoja 1 (izquierda) a la última (derecha), cada color es una parte y lo ancho es cuántas hojas lleva. Pase el ratón por un color para ver sus hojas y peso; dele clic para ir a su primera hoja.</li>
   <li>Un cuadrito con <b>borde naranja y ⚠</b> es una hoja que sola pesa más que el límite.</li>
   <li>Arriba de la hoja en grande dice en qué parte va (por ejemplo <i>Hoja 45 de 320 · Parte 2 de 9</i>), en el color de esa parte.</li>
   <li>Abajo del todo, a la izquierda, sale el resumen: cuántas partes, cuánto pesan en total y, si comprimió, de cuánto a cuánto bajó.</li>
 </ul>
-<p>Cada vez que cambia el peso, la compresión o el nivel, el cálculo se repite solo. <b>Lo que ve con colores es exactamente lo que se guarda.</b></p>
+<p>Mientras calcula, abajo a la izquierda sale una <b>línea verde con una barrita</b> que dice el porcentaje y en qué va, por ejemplo <i>95 % · Calculando las partes · hoja 20.776 de 21.787</i>, o <i>Buscando las imágenes · hoja 3.200 de 21.787</i> si marcó comprimir.</p>
+<p>Cada vez que cambia el peso, la compresión o el nivel, el cálculo se repite solo. Si apaga la casilla de comprimir mientras está comprimiendo, se detiene de una vez. <b>Lo que ve con colores es exactamente lo que se guarda.</b></p>
 <figure><img src="img/dividir_partes.png" alt="Dividir por MB con la vista previa de las partes encendida: abajo la lista de partes con sus colores y el mapa con un cuadrito por hoja."/></figure>
 
 <h3>Paso 6 — Dividir y guardar</h3>
 <div class="paso">Toque <b>Dividir y guardar</b>. El programa le pregunta dónde guardar el ZIP (ya trae el nombre puesto, al lado del PDF original). Elija la carpeta y toque <b>Guardar</b>.</div>
-<p>Sale una barra de avance con lo que está haciendo (comprimiendo, calculando, guardando cada parte, armando el ZIP). Si toca <b>Cancelar</b>, no queda nada a medias: se borra todo lo que iba haciendo y el PDF original sigue igual.</p>
+<p>Sale una barra de avance con el porcentaje y lo que está haciendo, con hojas: por ejemplo <i>Guardando las partes · parte 3 · hoja 4.501 a 6.000 de 21.787</i> (también cuando comprime, calcula y arma el ZIP). Si toca <b>Cancelar</b>, no queda nada a medias: se borra todo lo que iba haciendo y el PDF original sigue igual.</p>
 <p>Al terminar sale una ventanita con <b>cada parte</b>: su nombre, qué hojas lleva y cuánto pesa de verdad, y botones para <b>abrir el ZIP</b> o <b>abrir la carpeta</b>.</p>
 <div class="ojo"><b>Si todo el PDF cabe en una sola parte</b> (pesa menos que el límite), el programa le avisa que no hace falta dividirlo y le pregunta si lo guarda igual dentro del ZIP.</div>
 
-<h2 id="faq">13. Preguntas frecuentes</h2>
+<h2 id="extras">13. Herramientas extra — cómo se usan todas</h2>
+<p>Además de Foliar, Indexar, Girar y Dividir por MB, el programa trae <b>22 herramientas extra</b> para hacer casi cualquier cosa con un PDF. Están en el menú de la izquierda, repartidas en los mismos grupos que ya tenía el programa (Unir, Dividir, Editar, Convertir y Otras).</p>
+<p>Todas funcionan <b>sin internet</b>: todo se hace dentro de su computadora y sus archivos no salen a ningún lado. El <b>original nunca se toca</b>: el resultado siempre se guarda aparte.</p>
+<table>
+<tr><th>Herramienta</th><th>Para qué sirve</th></tr>
+<tr><td><a href="#extra-unir">Unir y organizar</a></td><td>Junta varios PDF y le deja acomodar sus hojas a su gusto, mezclando hojas de un PDF con las de otro.</td></tr>
+<tr><td><a href="#extra-separar">Separar por texto (RTN)</a></td><td>Parte un PDF en varios según un RTN o una palabra que aparece en las hojas.</td></tr>
+<tr><td><a href="#extra-comprimir">Comprimir PDF</a></td><td>Baja el peso del PDF; también “que quede en X MB”.</td></tr>
+<tr><td><a href="#extra-proteger">Proteger PDF</a> y <a href="#extra-desproteger">Quitar contraseña</a></td><td>Poner o quitar contraseña y permisos (imprimir, copiar…).</td></tr>
+<tr><td><a href="#extra-links">Quitar links</a></td><td>Quita los enlaces que abren páginas de internet al dar clic.</td></tr>
+<tr><td><a href="#extra-reparar">Reparar PDF</a></td><td>Rescata un PDF que no abre o sale con error.</td></tr>
+<tr><td><a href="#extra-propiedades">Propiedades</a> y <a href="#extra-limpiar">Limpiar datos ocultos</a></td><td>Ver y cambiar título, autor, fechas; borrar los datos escondidos antes de enviar.</td></tr>
+<tr><td><a href="#extra-recortar">Recortar márgenes</a></td><td>Quitar bordes blancos o recortar la parte de la hoja que no sirve.</td></tr>
+<tr><td><a href="#extra-anotar">Editar y anotar</a></td><td>Resaltar, subrayar, tachar, notas, texto, rectángulos y corregir texto.</td></tr>
+<tr><td><a href="#extra-firmas">Firmas y sellos</a></td><td>Poner la imagen de su firma o sello en las hojas.</td></tr>
+<tr><td><a href="#extra-formulario">Llenar formularios</a></td><td>Llenar los cuadros de un PDF que trae formulario.</td></tr>
+<tr><td><a href="#extra-ocr">OCR (leer escaneados)</a></td><td>Hace que un PDF escaneado se pueda buscar y copiar.</td></tr>
+<tr><td><a href="#extra-word">PDF a Word</a>, <a href="#extra-excel">PDF a Excel</a>, <a href="#extra-imagen">PDF a imagen</a></td><td>Convertir el PDF a otros formatos.</td></tr>
+<tr><td><a href="#extra-office">Word / Excel a PDF</a>, <a href="#extra-imagenes">Imagen a PDF</a>, <a href="#extra-escanear">Escanear fotos</a></td><td>Convertir otros archivos a PDF.</td></tr>
+<tr><td><a href="#extra-comparar">Comparar dos PDF</a></td><td>Encuentra qué cambió entre dos versiones de un documento.</td></tr>
+<tr><td><a href="#extra-leer">Leer en voz alta</a></td><td>La computadora le lee el PDF y lo puede guardar como MP3.</td></tr>
+</table>
+
+<h3>Lo que tienen en común las herramientas de un solo paso</h3>
+<p>Comprimir, Proteger, Quitar contraseña, Quitar links, Reparar, Limpiar datos ocultos, OCR, PDF a Word, PDF a Excel, PDF a imagen y Word / Excel a PDF funcionan igual:</p>
+<div class="paso"><b>1.</b> En <b>1. ¿Qué quiere procesar?</b> toque <b>Elegir PDF</b> (puede marcar varios con <b>Ctrl</b> o <b>Shift</b>), o toque <b>Carpeta o comprimido</b> para hacer TODOS los archivos de una carpeta (con sus subcarpetas) o de un ZIP, RAR o 7z. También puede arrastrarlos a la parte de la derecha.</div>
+<div class="paso"><b>2.</b> En <b>2. Opciones</b> elija cómo lo quiere. Cada opción tiene su cintita de ayuda: deje el ratón encima y le explica para qué sirve.</div>
+<div class="paso"><b>3.</b> Toque el botón de abajo (por ejemplo <b>Comprimir</b>). Con <b>un</b> archivo le pregunta dónde guardarlo; con <b>varios</b> le pregunta una carpeta y cada uno sale con su nombre; con una <b>carpeta o comprimido</b> el resultado sale con la misma estructura de carpetas.</div>
+<p>El resultado se llama como el original con una palabra al final, por ejemplo <code>balanza_comprimido.pdf</code>, <code>balanza_protegido.pdf</code>, <code>balanza_buscable.pdf</code>. A la derecha se ve la vista previa del PDF elegido; con una carpeta se ve la lista de archivos que se van a hacer.</p>
+<div class="ojo">Mientras trabaja sale una barra de avance. Con <b>Cancelar</b> se detiene de una vez y no queda ningún archivo a medias.</div>
+
+<h3 id="extra-unir">Unir y organizar — varios PDF en una sola vista</h3>
+<p>Sirve para juntar varios PDF en uno solo, pero <b>acomodando primero las hojas</b>: por ejemplo poner la hoja 10 de un PDF al inicio de otro, y el resto al final o en medio.</p>
+<div class="paso"><b>Paso 1 — Agregar los PDF.</b> Toque <b>Agregar PDF</b> (puede elegir varios) o arrástrelos a la derecha. Cada PDF recibe un <b>color</b>: en la lista de la izquierda sale el nombre con su color, y cada hoja de la derecha tiene el borde de ese color, así sabe de qué PDF viene.</div>
+<div class="paso"><b>Paso 2 — Ver todas las hojas juntas.</b> A la derecha salen <b>todas las hojas de todos los PDF</b> en una sola vista, una detrás de otra. Si agrega dos PDF de 5 hojas, ve las 10. Con la barrita de <b>tamaño</b> las hace más grandes o más chicas.</div>
+<div class="paso"><b>Paso 3 — Mover hojas con el ratón.</b> Agarre una hoja con el ratón y arrástrela al lugar donde la quiere (aparece una rayita donde va a quedar). Para mover varias: márquelas con <b>Ctrl</b> + clic (o <b>Shift</b> + clic para un grupo seguido) y arrastre una de ellas; se mueven todas juntas.</div>
+<div class="paso"><b>Paso 4 — Botones de ayuda.</b> Con hojas marcadas: <b>Al inicio</b> y <b>Al final</b> las mandan al principio o al final; los botones de girar las giran; <b>Duplicar</b> hace una copia; <b>Quitar</b> las saca (la tecla <b>Supr</b> también). <b>Elegir todas</b> marca todas. Doble clic en una hoja la ve en grande.</div>
+<div class="paso"><b>Paso 5 — Deshacer.</b> Si se equivocó, <b>Ctrl+Z</b> deshace y <b>Ctrl+Y</b> lo vuelve a hacer.</div>
+<div class="paso"><b>Paso 6 — Unir y guardar.</b> Toque <b>Unir y guardar</b>, elija dónde (ya trae el nombre <code>unido.pdf</code>) y listo: sale un solo PDF con las hojas en el orden que usted dejó.</div>
+<p><b>Quitar este PDF</b> saca un PDF completo (con todas sus hojas) y <b>Empezar de nuevo</b> limpia todo.</p>
+
+<h3 id="extra-separar">Separar por texto (RTN) — un PDF por contribuyente</h3>
+<p>Si tiene un PDF grande con documentos de varias personas o empresas, esta herramienta lo parte en un PDF por cada <b>RTN</b> (o por cada palabra que usted diga), buscándolo dentro de las hojas.</p>
+<div class="paso"><b>Paso 1.</b> Toque <b>Elegir PDF</b>.</div>
+<div class="paso"><b>Paso 2 — ¿Qué busco?</b> Elija <b>RTN (14 dígitos, con o sin guiones)</b> o <b>Un texto o palabra</b> y escríbala. Si las hojas son escaneadas (fotos), marque <b>Leer también hojas escaneadas (OCR, más lento)</b>.</div>
+<div class="paso"><b>Paso 3.</b> Toque <b>Buscar</b>. En <b>Archivos que se van a crear</b> sale cada archivo con sus hojas, y a la derecha cada hoja se pinta del <b>color</b> del archivo donde va a quedar. Las hojas que no tienen el RTN se juntan con el anterior (son la continuación del mismo documento).</div>
+<div class="paso"><b>Paso 4.</b> Toque <b>Separar y guardar…</b>. Todos los archivos van dentro de un ZIP (<code>nombre separado.zip</code>), cada uno con el RTN o la palabra en su nombre.</div>
+<p>Con <b>Separar una carpeta o comprimido</b> hace lo mismo con todos los PDF de una carpeta de una sola vez.</p>
+
+<h3 id="extra-comprimir">Comprimir PDF</h3>
+<p>Baja el peso del PDF achicando las imágenes (escaneos, fotos). <b>El texto no pierde calidad.</b></p>
+<div class="paso">Elija el PDF y en <b>¿Cuánto comprimir?</b> marque <b>Compresión baja</b> (casi no se nota), <b>Compresión media</b> (la recomendada) o <b>Compresión alta</b> (lo más liviano, las fotos se ven más borrosas). Toque <b>Comprimir</b>.</div>
+<div class="paso"><b>Que quede en X MB:</b> marque la opción del peso máximo y escriba cuántos MB (por ejemplo 10). El programa prueba de menos a más compresión hasta que el PDF pese eso o menos, usando la menor compresión que alcance. Si ni con la más alta llega, le avisa cuánto logró.</div>
+<p>Al terminar le dice cuánto pesaba y cuánto pesa ahora. Si comprimirlo no lo hacía más liviano (pasa con PDF que ya vienen comprimidos), se lo dice.</p>
+
+<h3 id="extra-proteger">Proteger PDF (ponerle contraseña)</h3>
+<div class="paso">Elija el PDF. Escriba la <b>Contraseña para abrir</b> y repítala en <b>Repetir contraseña</b> (si la deja vacía, el PDF se abre sin contraseña pero igual puede limitar lo que se permite). En <b>Permitir:</b> marque lo que la otra persona sí puede hacer: <b>Imprimir</b>, <b>Copiar texto</b>, <b>Modificar (editar, llenar, anotar)</b>. Si quiere, ponga una <b>Contraseña del dueño</b> (la que sirve para quitar las restricciones). Toque <b>Proteger</b>.</div>
+<div class="ojo"><b>Anote la contraseña.</b> Si la olvida, nadie puede abrir ese PDF (ni este programa). Su original queda sin contraseña.</div>
+
+<h3 id="extra-desproteger">Quitar contraseña</h3>
+<div class="paso">Elija el PDF. Si el PDF pide contraseña <b>para abrirse</b>, escríbala en el cuadro de contraseña (sin ella no se puede). Si solo tiene <b>restricciones</b> (no deja imprimir o copiar), no hace falta escribir nada: se quitan solas. Toque <b>Quitar contraseña</b>.</div>
+<p>Al elegir el PDF, a la derecha le dice si tiene contraseña para abrir, qué restricciones tiene, y cuántas hojas.</p>
+
+<h3 id="extra-links">Quitar links</h3>
+<div class="paso">Elija el PDF. A la derecha sale la lista de <b>links encontrados</b>. Marque cuáles quitar: <b>Links a páginas web (internet)</b>, <b>Links a archivos o programas</b> y/o <b>Links internos</b> (los que llevan a otra hoja del mismo PDF). Toque <b>Quitar links</b>.</div>
+<p>Lo que se ve en la hoja no cambia: solo deja de pasar algo al darle clic.</p>
+
+<h3 id="extra-reparar">Reparar PDF</h3>
+<div class="paso">Elija el PDF que no abre, sale con error o se ve incompleto, y toque <b>Reparar</b>. No hay opciones.</div>
+<p>El programa intenta rescatar todas las hojas que se puedan leer y lo guarda de nuevo, bien armado. Si el archivo está muy dañado, le avisa cuántas hojas pudo salvar.</p>
+
+<h3 id="extra-propiedades">Propiedades del PDF</h3>
+<div class="paso">Toque <b>Elegir PDF</b>. En <b>Información del archivo</b> ve el peso, las hojas, el tamaño de las hojas, la versión, si tiene contraseña, formularios, adjuntos, etc. En <b>Datos que se pueden cambiar</b> puede escribir el <b>título</b>, el <b>autor</b>, el <b>asunto</b> y las <b>palabras clave</b>. Toque <b>Guardar cambios</b>.</div>
+<p>El botón <b>Limpiar datos ocultos</b> de esta misma pantalla hace lo mismo que la herramienta de abajo, con el PDF que tiene abierto. <b>Limpiar carpeta o comprimido</b> limpia todos los PDF de una carpeta.</p>
+
+<h3 id="extra-limpiar">Limpiar datos ocultos</h3>
+<p>Un PDF guarda cosas que no se ven: quién lo hizo, con qué programa, cuándo, archivos adjuntos escondidos, código. Antes de mandar un PDF afuera conviene borrar eso.</p>
+<div class="paso">Elija el PDF (o una carpeta) y toque <b>Limpiar</b>. Lo que se ve en las hojas no cambia.</div>
+
+<h3 id="extra-recortar">Recortar márgenes</h3>
+<div class="paso"><b>Paso 1.</b> Toque <b>Elegir PDF</b>. A la izquierda salen las hojas en miniatura y a la derecha la hoja en grande.</div>
+<div class="paso"><b>Paso 2 — Recortar a mano.</b> Sobre la hoja en grande, arrastre con el ratón un rectángulo con la parte que quiere <b>dejar</b>. Lo de afuera se ve oscuro: eso es lo que se va a quitar. Puede volver a dibujarlo las veces que quiera.</div>
+<div class="paso"><b>Paso 3 — Copiar el recorte.</b> <b>Usar este recorte en todas</b> lo copia a todas las hojas; <b>Usar este recorte en…</b> le pregunta en cuáles (por ejemplo <code>1-5, 8</code>). <b>Quitar recorte de esta hoja</b> la deja como estaba.</div>
+<div class="paso"><b>Automático:</b> <b>Quitar bordes blancos (todas)</b> busca solo dónde empieza lo escrito en cada hoja y recorta lo blanco de alrededor.</div>
+<div class="paso"><b>Paso 4.</b> Toque <b>Guardar PDF</b>. <b>Deshacer</b> deshace el último cambio.</div>
+<p>Con <b>Quitar bordes en carpeta o comprimido</b> se quitan los bordes blancos de todos los PDF de una carpeta.</p>
+
+<h3 id="extra-anotar">Editar y anotar</h3>
+<div class="paso"><b>Paso 1.</b> Toque <b>Elegir PDF</b>.</div>
+<div class="paso"><b>Paso 2 — Elegir la herramienta.</b> Arriba de la hoja toque lo que quiere hacer: <b>Resaltar</b>, <b>Subrayar</b>, <b>Tachar</b> (pase el ratón encima del texto), <b>Nota</b> (un globito con un comentario: dele clic donde lo quiere), <b>Texto</b> (escribir encima de la hoja) o <b>Rectángulo</b> (un cuadro para marcar algo). Elija el <b>color</b>.</div>
+<div class="paso"><b>Paso 3 — Corregir texto.</b> Con <b>Corregir texto</b> escribe qué palabra o cifra buscar y por cuál cambiarla, <b>Solo en esta hoja</b> o <b>En todas las hojas</b>. Antes de cambiar le dice cuántas veces la encontró.</div>
+<div class="paso"><b>Paso 4.</b> En <b>Cambios en esta hoja</b> ve todo lo que agregó; <b>Quitar el elegido</b> borra uno. <b>Deshacer</b> deshace el último. Toque <b>Guardar PDF</b>.</div>
+<div class="ojo">Las marcas (resaltado, notas…) se guardan como anotaciones normales de PDF: se ven en Adobe, en el navegador y en el celular, y se pueden quitar desde Adobe.</div>
+
+<h3 id="extra-firmas">Firmas y sellos</h3>
+<div class="paso"><b>Paso 1 — Su firma o sello.</b> Toque <b>Agregar imagen</b> y elija la foto o escaneo de su firma o sello. Con <b>Quitar el fondo blanco</b> marcado, lo blanco del papel se vuelve transparente y queda como firmado a mano. Queda guardada en <b>Mis firmas y sellos</b> para la próxima vez.</div>
+<div class="paso"><b>Paso 2.</b> Toque <b>Elegir PDF</b>.</div>
+<div class="paso"><b>Paso 3 — Ponerla.</b> Elija la firma en <b>Mis firmas y sellos</b> y dele clic en la hoja donde la quiere. Arrástrela para moverla y jale la esquina para hacerla más grande o más chica.</div>
+<div class="paso"><b>Paso 4 — Repetirla.</b> Con la firma elegida en la hoja, <b>Poner en todas las hojas</b> la copia en el mismo lugar de todas; <b>Poner en las hojas…</b> le pregunta en cuáles. <b>Quitar</b> la saca.</div>
+<div class="paso"><b>Paso 5.</b> Toque <b>Guardar PDF</b>.</div>
+<div class="ojo">Esto pone la <b>imagen</b> de la firma. No es una firma electrónica certificada.</div>
+
+<h3 id="extra-formulario">Llenar formularios</h3>
+<div class="paso">Toque <b>Elegir PDF</b> (uno que traiga cuadros para llenar). A la izquierda salen todos los campos ordenados por hoja (<b>Hoja 1</b>, <b>Hoja 2</b>…): cuadros de texto, casillas, opciones y listas. Llénelos; a la derecha se ve la hoja. Si marca <b>Aplanar (que ya no se pueda cambiar)</b>, lo escrito queda fijo como parte de la hoja. Toque <b>Guardar PDF</b>.</div>
+<p>Si el PDF no tiene formulario, se lo dice. Para escribir sobre un PDF sin formulario, use <b>Editar y anotar → Texto</b>.</p>
+
+<h3 id="extra-ocr">OCR (leer escaneados)</h3>
+<p><b>¿Qué es el OCR?</b> Cuando un papel se escanea, el PDF queda como una <b>foto</b>: usted ve las letras, pero la computadora solo ve puntitos de colores. Por eso no puede buscar con Ctrl+F ni copiar el texto. El OCR (“reconocimiento de letras”) mira esa foto como lo haría una persona, <b>reconoce cada letra</b> y le pone encima una capa de texto invisible. La hoja se ve exactamente igual, pero ahora se puede buscar y copiar.</p>
+<div class="paso">Elija el PDF (o una carpeta). En <b>Formato</b> marque <b>Hacer el PDF buscable</b> (sale un PDF igual pero con texto) o <b>Extraer el texto a un archivo .txt</b>. En <b>Idioma del documento</b> deje <b>Español e inglés</b> (o solo uno). Toque <b>Leer texto</b>.</div>
+<p>Las hojas que ya tienen texto no se tocan. Es un trabajo pesado: unas hojas por segundo, según la computadora.</p>
+
+<h3 id="extra-word">PDF a Word</h3>
+<div class="paso">Elija el PDF. Elija <b>Rápido (recomendado)</b> (el programa arma el Word solo, en segundos, con textos, tablas e imágenes) o <b>Exacto, con Word</b> (usa el Word de su computadora: respeta mejor el diseño, pero tarda más). En <b>Hojas a convertir</b> deje vacío para todas o escriba cuáles (<code>1-3, 5</code>). Toque <b>Convertir a Word</b>.</div>
+<div class="ojo">Un PDF escaneado no tiene texto: pásele primero el <b>OCR</b>.</div>
+
+<h3 id="extra-excel">PDF a Excel</h3>
+<div class="paso">Elija el PDF y toque <b>Convertir a Excel</b>. Cada hoja del PDF sale en una <b>pestaña</b> del Excel (Hoja 1, Hoja 2…), con sus tablas en filas y columnas. Los <b>montos quedan como números</b>, listos para sumar.</div>
+
+<h3 id="extra-imagen">PDF a imagen</h3>
+<div class="paso">Elija el PDF. En <b>Formato</b> elija <b>JPG (más liviano)</b> o <b>PNG (más nítido)</b>. En <b>Calidad</b> elija <b>Normal (100 ppp)</b>, <b>Buena (150 ppp)</b> (la recomendada) o <b>Alta, para imprimir (300 ppp)</b>. Toque <b>Convertir a imágenes</b>. Sale un ZIP con una imagen por hoja.</div>
+
+<h3 id="extra-office">Word / Excel a PDF</h3>
+<div class="paso">Toque <b>Elegir archivos</b> y elija documentos de <b>Word</b>, <b>Excel</b> o <b>PowerPoint</b> (o una carpeta con ellos). Toque <b>Convertir a PDF</b>. Usa el Office de su computadora, así que el PDF queda igual que cuando lo imprime desde Office.</div>
+<div class="ojo">Necesita tener Microsoft Office instalado. Mientras convierte, no use Word o Excel.</div>
+
+<h3 id="extra-imagenes">Imagen a PDF</h3>
+<div class="paso"><b>Paso 1.</b> Toque <b>Agregar imágenes</b> (JPG, PNG, etc.) o arrástrelas. Salen en miniatura.</div>
+<div class="paso"><b>Paso 2.</b> Arrástrelas para ordenarlas. Con los botones de girar las endereza y con la X quita una. <b>Deshacer</b> y <b>Quitar todas</b> también están.</div>
+<div class="paso"><b>Paso 3.</b> Elija el <b>Tamaño de la hoja</b> (<b>Igual a la imagen</b>, <b>Carta</b>, <b>Oficio (legal)</b> o <b>A4</b>), el <b>Color</b> (a color, <b>Escala de grises</b> o blanco y negro) y si quiere <b>Dejar margen blanco</b>.</div>
+<div class="paso"><b>Paso 4.</b> Toque <b>Crear PDF</b>: una imagen por hoja, en ese orden.</div>
+
+<h3 id="extra-escanear">Escanear fotos</h3>
+<p>Igual que <b>Imagen a PDF</b>, pero para <b>fotos del celular</b> de un papel: con <b>Recortar el papel automáticamente</b> encuentra la hoja dentro de la foto y quita la mesa de alrededor, la endereza y la deja como escaneada. Elija <b>Escala de grises</b> o <b>Blanco y negro (como fotocopia)</b> para que se vea como fotocopia y pese menos. En <b>Aspecto</b> elija cómo quiere que se vea.</p>
+
+<h3 id="extra-comparar">Comparar dos PDF</h3>
+<p>Para saber qué cambió entre dos versiones de un documento (por ejemplo una declaración original y una rectificativa).</p>
+<div class="paso"><b>Paso 1.</b> Arriba elija el PDF de <b>antes</b> y el de <b>ahora</b> (<b>Elegir PDF</b> en cada lado) y toque <b>Comparar</b>.</div>
+<div class="paso"><b>Paso 2 — El resumen.</b> Salen tarjetas con cuántas hojas cambiaron, cuántos textos se agregaron, quitaron o cambiaron, y cuántos <b>números, montos, fechas o RTN</b> cambiaron.</div>
+<div class="paso"><b>Paso 3 — Ver los cambios.</b> Elija cómo verlos: <b>Lado a lado</b> (en rojo lo que se quitó o cambió y en verde lo nuevo), <b>Superponer</b> (una hoja encima de la otra: lo que no coincide se ve doble), <b>Antes / después</b> (mueve un deslizador entre las dos) o <b>Mapa de cambios</b> (todas las hojas de un vistazo, en color las que cambiaron). Con <b>Cambio anterior</b> y <b>Cambio siguiente</b> va de uno en uno; en la <b>Lista de cambios</b> le da clic a uno y lo lleva ahí.</div>
+<div class="paso"><b>Paso 4.</b> Con <b>Solo números, montos, fechas y RTN</b> deja solo los cambios de cifras (lo importante en auditoría). <b>Guardar informe PDF</b> arma un informe con las hojas marcadas (con <b>Informe: solo hojas con cambios</b>, solo esas). <b>Guardar Excel</b> guarda la lista de cambios en Excel: en la <b>hoja 1</b>, una fila por cambio, con la hoja, el tipo, lo de antes y lo de ahora.</div>
+
+<h3 id="extra-leer">Leer en voz alta (y guardar MP3)</h3>
+<div class="paso"><b>Paso 1 — 1. PDF.</b> Toque <b>Elegir PDF</b>.</div>
+<div class="paso"><b>Paso 2 — 2. Qué leer.</b> Elija <b>Todo el documento</b>, <b>Desde esta página</b> (de la hoja que está viendo hasta el final) o solo la hoja que está viendo. Si marca <b>Leer encabezados y pies de página</b>, también lee lo que se repite arriba y abajo de cada hoja (de fábrica se salta).</div>
+<div class="paso"><b>Paso 3 — 3. Voz.</b> Elija la <b>voz</b> (las que tiene Windows), el idioma y la <b>velocidad</b>. <b>Probar voz</b> le dice una frase para que la oiga.</div>
+<div class="paso"><b>Paso 4 — Escuchar.</b> Toque <b>Reproducir</b>: mientras lee, la frase que va leyendo se marca en la hoja. Puede pausar y seguir, y <b>Detener</b>.</div>
+<div class="paso"><b>Paso 5 — 4. Guardar como MP3.</b> Elija <b>Un solo MP3</b> o <b>Un MP3 por página</b> y toque <b>Guardar como MP3</b>, para oírlo en el celular o en el carro.</div>
+<div class="ojo">Si el PDF es escaneado no tiene texto que leer: el programa le ofrece ir directo al <b>OCR</b>.</div>
+
+<h2 id="faq">14. Preguntas frecuentes</h2>
 
 <h3>Generales</h3>
 <details><summary>¿Se modifica mi PDF original?</summary>
@@ -615,13 +768,69 @@ También puede <b>arrastrar</b> los PDF, la carpeta o el comprimido a la pantall
 <details><summary>¿Puedo dividir una carpeta completa o varios PDF de una vez?</summary>
 <p>Por ahora no: <b>Dividir por MB</b> trabaja un PDF a la vez. Si arrastra varios, abre el primero y le avisa.</p></details>
 <details><summary>La vista previa de las partes tarda en aparecer.</summary>
-<p>Con PDF de cientos de hojas el cálculo tarda un poco (sale el avance en el resumen, abajo a la izquierda). Si no la necesita, déjela apagada: así no se calcula nada hasta que toca <b>Dividir y guardar</b>.</p></details>
+<p>Con PDF de cientos o miles de hojas el cálculo tarda un poco (sale el avance en la línea verde, abajo a la izquierda). Si no la necesita, déjela apagada: así no se calcula nada hasta que toca <b>Dividir y guardar</b>.</p></details>
 <details><summary>¿Lo que veo con colores es lo mismo que se guarda?</summary>
 <p>Sí. Si no cambió nada después de verlo, al guardar se usa exactamente ese mismo cálculo. Lo único que puede pasar es que, al revisar el peso real, una parte se pasara por muy poco: entonces sus últimas hojas pasan a la siguiente (lo verá en la ventanita final).</p></details>
 <details><summary>¿Se acuerda de los MB que usé la última vez?</summary>
 <p>Sí: los MB, qué hacer con las hojas pesadas y el nivel de compresión se recuerdan. La casilla de comprimir y la de ver las partes siempre empiezan apagadas.</p></details>
 <details><summary>Le di Cancelar a mitad. ¿Quedó algo a medias?</summary>
 <p>No. Todo se arma primero en una carpeta temporal y el ZIP se pone en su lugar solo al final. Si cancela, se borra lo temporal y no queda nada.</p></details>
+
+<h3>Herramientas extra</h3>
+<details><summary>¿Las herramientas extra necesitan internet?</summary>
+<p>No. Todo se hace dentro de su computadora. Sus PDF no se suben a ningún lado.</p></details>
+<details><summary>¿Por qué la primera vez que uso una herramienta extra tarda un poquito en empezar?</summary>
+<p>Las herramientas extra usan un “motor” que viene dentro del programa (en la carpeta <code>motor</code>). La primera vez que se usa, Windows lo arranca y tarda unos segundos; después ya queda listo mientras el programa esté abierto.</p></details>
+<details><summary>Me sale “No se encontró el motor de las herramientas extra”.</summary>
+<p>Falta la carpeta <code>motor</code> junto al programa. Pasa si copió solo una parte de la carpeta del portable. Vuelva a copiar la carpeta completa (o reinstale con el instalador). Foliar, Indexar, Girar y Dividir por MB siguen funcionando sin ella.</p></details>
+<details><summary>¿Se puede hacer una carpeta completa de una vez?</summary>
+<p>Sí, en casi todas: toque <b>Carpeta o comprimido</b> y elija la carpeta o el ZIP, RAR o 7z. Se hacen todos los archivos (también los de las subcarpetas) y el resultado sale con la misma estructura de carpetas.</p></details>
+<details><summary>¿Cuál es la diferencia entre “Unir y organizar” y el “Unir” que ya traía el programa?</summary>
+<p>El <b>Unir</b> de antes pega los PDF completos uno detrás de otro. <b>Unir y organizar</b> le enseña <b>todas las hojas de todos los PDF juntas</b> y le deja moverlas con el ratón (poner una hoja de un PDF en medio de otro, al inicio, al final) antes de unir. Los dos siguen ahí.</p></details>
+<details><summary>En Unir y organizar, ¿cómo sé de qué PDF es cada hoja?</summary>
+<p>Por el <b>color</b>: cada PDF tiene el suyo en la lista de la izquierda y cada hoja tiene el borde de ese color. Además, al pasar el ratón encima de una hoja le dice de qué archivo y qué número de hoja era.</p></details>
+<details><summary>Comprimí y el PDF casi no bajó.</summary>
+<p>Pasa cuando el PDF casi no tiene imágenes (solo texto) o cuando ya venía comprimido. La compresión solo achica imágenes; el texto ya pesa muy poco.</p></details>
+<details><summary>Con “que quede en X MB” me dice que no llegó.</summary>
+<p>Ni con la compresión alta se logró ese peso (por ejemplo un PDF de cientos de hojas escaneadas). Pruebe un peso más grande o use <b>Dividir por MB</b> para partirlo en varios archivos.</p></details>
+<details><summary>¿Quitar contraseña sirve para abrir un PDF del que no sé la contraseña?</summary>
+<p>No. Si el PDF pide contraseña <b>para abrirse</b>, hay que saberla. Lo que sí se quita sin saberla son las <b>restricciones</b> (no imprimir, no copiar) de un PDF que se abre normal.</p></details>
+<details><summary>El OCR se equivoca en algunas letras.</summary>
+<p>Depende de qué tan bien se ve el escaneo. Con papel arrugado, manchado, letra muy pequeña o fotos torcidas se equivoca más. Escanee a 300 ppp si puede, y elija el idioma correcto. El OCR no cambia cómo se ve la hoja: solo agrega el texto escondido.</p></details>
+<details><summary>¿El OCR funciona con letra a mano?</summary>
+<p>Casi no. Está hecho para letra de imprenta o de máquina.</p></details>
+<details><summary>PDF a Word me sale todo desordenado.</summary>
+<p>Los PDF no guardan párrafos como Word, solo letras en posiciones; el programa los reconstruye. Con tablas complicadas o columnas puede salir desordenado. Si lo que quiere es que se vea igual, use el modo <b>exacto</b>. Si el PDF es escaneado, pásele primero el OCR.</p></details>
+<details><summary>PDF a Excel no me sacó las tablas.</summary>
+<p>Funciona con tablas que tienen <b>texto de verdad</b> (PDF generados por un sistema). Con PDF escaneados, primero páselos por OCR. Con tablas sin rayas, a veces junta columnas: revise en Excel la hoja de cada página.</p></details>
+<details><summary>Word / Excel a PDF da error.</summary>
+<p>Necesita Microsoft Office instalado y que no esté abierta una ventanita de Office esperando respuesta (por ejemplo “¿Desea guardar?” o la activación). Cierre Word y Excel y pruebe otra vez. Si el archivo tiene contraseña, ábralo en Office y quítesela primero.</p></details>
+<details><summary>¿Las anotaciones (resaltado, notas) se pueden borrar después?</summary>
+<p>Sí: se guardan como anotaciones normales de PDF; en Adobe se eligen y se borran. Lo que no se puede deshacer después es <b>Corregir texto</b>, porque cambia el texto de la hoja (por eso el original nunca se toca).</p></details>
+<details><summary>¿La firma que pongo es una firma electrónica válida?</summary>
+<p>No. Es la <b>imagen</b> de su firma o sello puesta sobre la hoja, como si la hubiera firmado e impreso. No es una firma digital certificada.</p></details>
+<details><summary>¿Dónde se guardan mis firmas y sellos?</summary>
+<p>En su usuario de Windows, en la carpeta <code>.pdfsam-foliado\Firmas</code>. Quedan ahí para la próxima vez; con la ✕ de cada una la quita de la lista.</p></details>
+<details><summary>Separar por texto no encontró el RTN en algunas hojas.</summary>
+<p>Si esas hojas son escaneadas, marque <b>Leer también hojas escaneadas (OCR, más lento)</b>. Las hojas sin RTN se juntan con el documento anterior, porque normalmente son su continuación.</p></details>
+<details><summary>Comparar dice que cambiaron muchas cosas, pero se ven iguales.</summary>
+<p>Puede ser que una de las versiones se haya generado con otro programa o con otra letra, y el texto “por dentro” quedó distinto aunque se vea igual. Marque <b>Solo números, montos, fechas y RTN</b> para ver solo los cambios de cifras.</p></details>
+<details><summary>Leer en voz alta no tiene voz en español.</summary>
+<p>Las voces son las que tiene Windows. Para agregar una voz en español: Configuración de Windows → Hora e idioma → Voz → Agregar voces → Español. Después cierre y abra el programa.</p></details>
+<details><summary>¿Cuánto tarda en guardar un MP3?</summary>
+<p>Más o menos lo mismo que tardaría en leerse a velocidad rápida: un PDF de pocas hojas en segundos, uno largo unos minutos. Sale el avance mientras tanto.</p></details>
+
+<h3>Dividir por MB — cambios nuevos</h3>
+<details><summary>Mi PDF de miles de hojas se quedaba “comprimiendo” y nunca cargaba.</summary>
+<p>Ya está arreglado. Ahora, mientras comprime, sale el avance desde el principio (primero “Buscando las imágenes · hoja X de Y” y después “Comprimiendo imágenes · imagen X de Y”), y si apaga la casilla de <b>Comprimir</b> se detiene de una vez. Además, las imágenes que ya son JPG livianas se saltan, así es mucho más rápido.</p></details>
+<details><summary>Me salió un aviso naranja debajo de “Comprimir antes de dividir”.</summary>
+<p>Ese PDF ya es liviano por hoja (por ejemplo 800 MB en 21.000 hojas son unos 37 KB por hoja). Comprimirlo casi no le baja el peso y con tantas hojas tarda mucho. Le conviene dejar la casilla apagada.</p></details>
+<details><summary>¿Qué es la línea verde con la barrita?</summary>
+<p>Es el avance del cálculo de las partes: dice el porcentaje y en qué va (por ejemplo <i>95 % · Calculando las partes · hoja 20.776 de 21.787</i>). Desaparece cuando termina.</p></details>
+<details><summary>Con un PDF de miles de hojas no salen los cuadritos de cada hoja.</summary>
+<p>Con más de 2.000 hojas, en vez de un cuadrito por hoja sale la <b>lista de partes</b> y una <b>barra de colores</b>: la barra es el PDF completo de la hoja 1 a la última, y cada color es una parte (lo ancho es cuántas hojas lleva). Pase el ratón por un color para ver sus hojas y dele clic para ir a su primera hoja.</p></details>
+<details><summary>Al “Dividir y guardar”, ¿cómo sé cuánto falta?</summary>
+<p>La ventanita de avance dice el porcentaje en la barra y abajo en qué va, con hojas: por ejemplo <i>Guardando las partes · parte 3 · hoja 4.501 a 6.000 de 21.787</i>.</p></details>
 
 </body>
 </html>

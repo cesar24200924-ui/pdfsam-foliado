@@ -67,7 +67,26 @@ final class Ui {
         estiloDialogo(d.getDialogPane());
     }
 
+    /**
+     * Solo para las pruebas automáticas: en vez de abrir avisos que esperan un clic (y dejarían la prueba pegada),
+     * los anota en {@link #AVISOS_PRUEBA}. Las preguntas se contestan "Sí". En el programa siempre está apagado.
+     */
+    static volatile boolean sinVentanasParaPrueba;
+    static final java.util.List<String> AVISOS_PRUEBA = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+    private static boolean anotarParaPrueba(String tipo, String texto) {
+        if (sinVentanasParaPrueba) {
+            AVISOS_PRUEBA.add(tipo + ": " + texto);
+            System.out.println("[" + tipo + "] " + texto);
+            return true;
+        }
+        return false;
+    }
+
     static void aviso(Node n, String texto) {
+        if (anotarParaPrueba("AVISO", texto)) {
+            return;
+        }
         Alert a = new Alert(Alert.AlertType.WARNING, texto, ButtonType.OK);
         preparar(a, n, "Aviso");
         a.setHeaderText(null);
@@ -75,6 +94,9 @@ final class Ui {
     }
 
     static void error(Node n, String texto) {
+        if (anotarParaPrueba("ERROR", texto)) {
+            return;
+        }
         Alert a = new Alert(Alert.AlertType.ERROR, texto, ButtonType.OK);
         preparar(a, n, "Algo salió mal");
         a.setHeaderText(null);
@@ -82,6 +104,9 @@ final class Ui {
     }
 
     static boolean pregunta(Node n, String texto, String titulo) {
+        if (anotarParaPrueba("PREGUNTA", texto)) {
+            return true;
+        }
         ButtonType si = new ButtonType("Sí", ButtonBar.ButtonData.YES);
         ButtonType no = new ButtonType("No", ButtonBar.ButtonData.NO);
         Alert a = new Alert(Alert.AlertType.CONFIRMATION, texto, si, no);
@@ -92,6 +117,9 @@ final class Ui {
 
     /** Sí / No / Cancelar: devuelve true, false o null. */
     static Boolean preguntaConCancelar(Node n, String texto, String titulo) {
+        if (anotarParaPrueba("PREGUNTA", texto)) {
+            return true;
+        }
         ButtonType si = new ButtonType("Sí", ButtonBar.ButtonData.YES);
         ButtonType no = new ButtonType("No", ButtonBar.ButtonData.NO);
         ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -107,6 +135,9 @@ final class Ui {
 
     /** Dos botones con nombre propio: devuelve 0 (primero), 1 (segundo) o -1 (cancelar). */
     static int elegir(Node n, String titulo, String texto, String opcion1, String opcion2) {
+        if (anotarParaPrueba("ELEGIR", texto)) {
+            return 0;
+        }
         ButtonType b1 = new ButtonType(opcion1, ButtonBar.ButtonData.YES);
         ButtonType b2 = new ButtonType(opcion2, ButtonBar.ButtonData.NO);
         ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -321,6 +352,10 @@ final class Ui {
 
     /** Al terminar: lo que pasó y botones para abrir el resultado. */
     static void terminado(Node n, File resultado, String titulo, String detalle) {
+        if (anotarParaPrueba("TERMINADO", titulo + " → " + (resultado == null ? "" : resultado.getName()) + " · "
+                + detalle)) {
+            return;
+        }
         Stage s = new Stage();
         s.initModality(Modality.WINDOW_MODAL);
         Window w = ventana(n);
