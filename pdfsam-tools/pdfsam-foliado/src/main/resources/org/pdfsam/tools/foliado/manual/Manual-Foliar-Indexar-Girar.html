@@ -43,6 +43,7 @@ Los PDF originales <b>nunca</b> se modifican: el resultado siempre se guarda apa
   <li><a href="#comprimidos">Comprimidos: ZIP, RAR, 7z y más</a></li>
   <li><a href="#mover">Mover cada leyenda de Indexar por separado</a></li>
   <li><a href="#editable">Texto editable en Adobe (Rellenar y firmar)</a></li>
+  <li><a href="#dividir">Dividir por MB — partes que no pasen de un peso</a></li>
   <li><a href="#faq">Preguntas frecuentes</a></li>
 </ol>
 </div>
@@ -52,7 +53,7 @@ Los PDF originales <b>nunca</b> se modifican: el resultado siempre se guarda apa
 <div class="paso"><b>Paso 1.</b> Descargue el archivo <code>PDFsam-Foliar-Indexar-portable.zip</code>.</div>
 <div class="paso"><b>Paso 2.</b> Haga clic derecho sobre el ZIP → <b>Extraer todo…</b> → elija una carpeta (por ejemplo <code>Documentos\PDFsam</code>) → <b>Extraer</b>.</div>
 <div class="paso"><b>Paso 3.</b> Entre a la carpeta <code>PDFsam-Foliar-Indexar</code> y haga doble clic en <code>pdfsam.exe</code>. Ahí mismo está este manual.</div>
-<div class="paso"><b>Paso 4.</b> En el menú de la izquierda (o en la pantalla de inicio) aparecen <b>Foliar</b>, <b>Indexar PDF</b>, <b>Girar</b> y <b>Manual (Foliar, Indexar, Girar)</b>.</div>
+<div class="paso"><b>Paso 4.</b> En el menú de la izquierda (o en la pantalla de inicio) aparecen <b>Foliar</b>, <b>Indexar PDF</b>, <b>Girar</b>, <b>Dividir por MB</b> y <b>Manual (Foliar, Indexar, Girar)</b>.</div>
 <div class="ojo"><b>Si Windows muestra “Windows protegió su PC”:</b> toque <b>Más información</b> → <b>Ejecutar de todas formas</b>. Sale porque el programa no tiene firma digital comprada; es normal en programas hechos a la medida.</div>
 <p><b>Este manual también está dentro del programa:</b> en el menú de PDFsam toque <b>Manual (Foliar, Indexar, Girar)</b>, o el botón <b>Manual</b> que tiene cada una de las tres herramientas.</p>
 <p><b>Para regresar al Inicio</b> desde cualquier herramienta, toque el botón <b>← Inicio</b> que está arriba, en todas las pantallas.</p>
@@ -341,7 +342,80 @@ También puede <b>arrastrar</b> los PDF, la carpeta o el comprimido a la pantall
   <li>Girar no pone texto, por eso esta opción solo está en Foliar e Indexar.</li>
 </ul>
 
-<h2 id="faq">12. Preguntas frecuentes</h2>
+<h2 id="dividir">12. Dividir por MB — partes que no pasen de un peso</h2>
+<p><b>Dividir por MB</b> parte un PDF pesado en varios PDF más livianos, cada uno con un peso máximo que usted elige (por ejemplo <b>10 MB</b> para poder mandarlo por correo o subirlo a un portal).</p>
+<p>Lo que lo hace distinto:</p>
+<ul>
+  <li><b>Cada parte queda lo más llena posible</b> sin pasar el límite. El programa sabe qué imágenes y letras comparten las hojas y cuenta cada una <b>una sola vez</b>, y no cuenta lo que una hoja no usa.</li>
+  <li><b>Revisa el peso real.</b> Al guardar cada parte, mira cuánto pesa de verdad en el disco. Si alguna se pasara aunque sea un poquito, le quita las últimas hojas y las pasa a la parte siguiente. Así ninguna parte pasa del límite.</li>
+  <li><b>Todo en un solo ZIP.</b> Las partes no se riegan por la carpeta: van juntas en un ZIP. Si el PDF se llama <code>balanza.pdf</code>, sale <code>balanza partes.zip</code> y adentro <code>balanza parte 1.pdf</code>, <code>balanza parte 2.pdf</code>, <code>balanza parte 3.pdf</code>…</li>
+  <li><b>Las partes conservan</b> los marcadores (índice), los enlaces y los formularios de sus hojas.</li>
+  <li>El <b>PDF original nunca se toca</b>.</li>
+</ul>
+<div class="ojo"><b>¿Y el “Dividir por tamaño” que ya traía el programa?</b> Sigue ahí, igual que siempre. <b>Dividir por MB</b> es una herramienta aparte: quedan las dos y usa la que quiera.</div>
+
+<figure><img src="img/dividir.png" alt="La pantalla de Dividir por MB: a la izquierda las opciones (PDF, peso máximo, comprimir, nombre y vista previa de las partes) y a la derecha el PDF."/></figure>
+
+<h3>Paso 1 — Elegir el PDF</h3>
+<div class="paso">En el menú de la izquierda toque <b>Dividir por MB</b>. En <b>1. PDF a dividir</b> toque <b>Elegir PDF</b>, o arrastre el PDF a la parte de la derecha. Debajo del botón sale el nombre, cuántas hojas tiene y cuánto pesa (por ejemplo <i>balanza.pdf · 320 hojas · 87,4 MB</i>).</div>
+<p>Se divide <b>un PDF a la vez</b>. Si el PDF tiene contraseña, el programa se la pide; las partes salen <b>sin</b> contraseña.</p>
+
+<h3>Paso 2 — El peso máximo de cada parte</h3>
+<div class="paso">En <b>2. Peso máximo</b> escriba cuántos <b>MB</b> puede pesar cada parte, o toque uno de los botones rápidos: <b>2, 5, 10, 15, 20 o 25 MB</b>. Se puede con decimales: <code>9,5</code> o <code>9.5</code>.</div>
+<table>
+<tr><th>Para…</th><th>Use</th></tr>
+<tr><td>Gmail</td><td>25 MB (o menos, para dejar espacio al mensaje)</td></tr>
+<tr><td>Outlook / Hotmail</td><td>20 MB</td></tr>
+<tr><td>Un correo o portal que acepta poco</td><td>10 o 5 MB</td></tr>
+</table>
+<p><b>Si una sola hoja pesa más que el límite</b> (por ejemplo una foto escaneada enorme), esa hoja no se puede partir: va <b>sola en su parte</b>, y esa es la única parte que puede pasarse. Usted elige qué hacer:</p>
+<ul>
+  <li><b>Dejarla sola en su parte</b> (así viene): se guarda así, sin preguntar.</li>
+  <li><b>Avisarme antes de dividir</b>: antes de guardar le dice qué hojas son y le pregunta si sigue. Así puede cancelar y probar con <b>Comprimir antes de dividir</b>.</li>
+</ul>
+
+<h3>Paso 3 — Comprimir antes de dividir (opcional)</h3>
+<div class="paso">En <b>3. Comprimir (opcional)</b> la casilla <b>Comprimir antes de dividir</b> viene <b>apagada</b>: las partes quedan con la misma calidad del original.</div>
+<p>Si la marca, antes de dividir el programa achica las imágenes grandes del PDF (escaneos, fotos) y las guarda como JPG. El PDF queda más liviano y <b>salen menos partes</b>, pero las imágenes pierden algo de calidad. El texto y las letras no se tocan. Elija cuánto:</p>
+<table>
+<tr><th>Nivel</th><th>Qué hace</th></tr>
+<tr><td><b>Baja</b></td><td>Comprime poco. Las imágenes casi no cambian. Para cuando la calidad es lo más importante.</td></tr>
+<tr><td><b>Media</b> (recomendada)</td><td>Las imágenes se siguen leyendo bien y el peso baja bastante.</td></tr>
+<tr><td><b>Alta</b></td><td>El peso baja lo más posible, pero las imágenes se ven más borrosas. Para límites muy chicos.</td></tr>
+</table>
+<p>Cada imagen se comprime <b>una sola vez</b>, aunque se use en cientos de hojas (por ejemplo un logo o un sello). Si comprimir no lo hace más liviano (pasa con PDF que ya vienen comprimidos), el programa lo nota y divide el original, con su calidad.</p>
+
+<h3>Paso 4 — El nombre de las partes</h3>
+<div class="paso">En <b>4. Nombre de las partes</b> ya viene el nombre del PDF. Puede cambiarlo. Debajo se ve cómo van a salir los archivos.</div>
+<p>La palabra <b>parte</b> se escribe igual que su nombre:</p>
+<table>
+<tr><th>Si el nombre es…</th><th>Las partes salen…</th><th>El ZIP sale…</th></tr>
+<tr><td><code>BALANZA</code> (todo en mayúsculas)</td><td><code>BALANZA PARTE 1.pdf</code></td><td><code>BALANZA PARTES.zip</code></td></tr>
+<tr><td><code>balanza</code> (todo en minúsculas)</td><td><code>balanza parte 1.pdf</code></td><td><code>balanza partes.zip</code></td></tr>
+<tr><td><code>Balanza</code> o mezclado</td><td><code>Balanza Parte 1.pdf</code></td><td><code>Balanza Partes.zip</code></td></tr>
+</table>
+<p>Los caracteres que Windows no acepta en un nombre (<code>\ / : * ? " &lt; &gt; |</code>) se cambian por <code>_</code>.</p>
+
+<h3>Paso 5 — Ver las partes con colores (opcional, viene apagado)</h3>
+<div class="paso">En <b>5. Vista previa de las partes</b>, la casilla <b>Ver las partes con colores antes de guardar</b> viene <b>apagada</b>: así es “divide y listo”, no se calcula nada hasta que toca el botón.</div>
+<p>Si la marca, el programa calcula de una vez cómo van a quedar las partes y se las enseña abajo de la vista previa:</p>
+<ul>
+  <li>A la izquierda, la <b>lista de partes</b>: cada renglón es un archivo, con su color, qué hojas lleva y cuánto pesará (por ejemplo <i>Parte 2 · hojas 41 a 87 · ≈ 9,8 MB</i>). Dele clic y ve la primera hoja de esa parte.</li>
+  <li>A la derecha, el <b>mapa de hojas</b>: un cuadrito por hoja, con su número, pintado del color de su parte. Dele clic a un cuadrito y ve esa hoja en grande.</li>
+  <li>Un cuadrito con <b>borde naranja y ⚠</b> es una hoja que sola pesa más que el límite.</li>
+  <li>Arriba de la hoja en grande dice en qué parte va (por ejemplo <i>Hoja 45 de 320 · Parte 2 de 9</i>), en el color de esa parte.</li>
+  <li>Abajo del todo, a la izquierda, sale el resumen: cuántas partes, cuánto pesan en total y, si comprimió, de cuánto a cuánto bajó.</li>
+</ul>
+<p>Cada vez que cambia el peso, la compresión o el nivel, el cálculo se repite solo. <b>Lo que ve con colores es exactamente lo que se guarda.</b></p>
+<figure><img src="img/dividir_partes.png" alt="Dividir por MB con la vista previa de las partes encendida: abajo la lista de partes con sus colores y el mapa con un cuadrito por hoja."/></figure>
+
+<h3>Paso 6 — Dividir y guardar</h3>
+<div class="paso">Toque <b>Dividir y guardar</b>. El programa le pregunta dónde guardar el ZIP (ya trae el nombre puesto, al lado del PDF original). Elija la carpeta y toque <b>Guardar</b>.</div>
+<p>Sale una barra de avance con lo que está haciendo (comprimiendo, calculando, guardando cada parte, armando el ZIP). Si toca <b>Cancelar</b>, no queda nada a medias: se borra todo lo que iba haciendo y el PDF original sigue igual.</p>
+<p>Al terminar sale una ventanita con <b>cada parte</b>: su nombre, qué hojas lleva y cuánto pesa de verdad, y botones para <b>abrir el ZIP</b> o <b>abrir la carpeta</b>.</p>
+<div class="ojo"><b>Si todo el PDF cabe en una sola parte</b> (pesa menos que el límite), el programa le avisa que no hace falta dividirlo y le pregunta si lo guarda igual dentro del ZIP.</div>
+
+<h2 id="faq">13. Preguntas frecuentes</h2>
 
 <h3>Generales</h3>
 <details><summary>¿Se modifica mi PDF original?</summary>
@@ -512,6 +586,36 @@ También puede <b>arrastrar</b> los PDF, la carpeta o el comprimido a la pantall
 <p>Esa letra no se pudo incluir en el PDF (algunas letras no lo permiten). Pruebe con otra.</p></details>
 <details><summary>¿Por qué se apaga la casilla Negrita?</summary>
 <p>La negrita solo aplica a las tres letras básicas (★). En las letras de la computadora elija la versión que dice “Negrita” en la lista.</p></details>
+
+<h3>Dividir por MB</h3>
+<details><summary>¿Cuál es la diferencia con el “Dividir por tamaño” que ya traía el programa?</summary>
+<p><b>Dividir por MB</b> revisa el peso <b>real</b> de cada parte al guardarla y, si alguna se pasa, mueve hojas a la siguiente; mete todas las partes en un solo ZIP con nombres “parte 1, parte 2…”; puede comprimir antes; y le enseña las partes con colores si lo pide. El de antes sigue igual; puede usar los dos.</p></details>
+<details><summary>¿Alguna parte puede pasarse del límite?</summary>
+<p>Solo si es <b>una sola hoja</b> que por sí sola ya pesa más que el límite (una hoja no se puede partir). Esa parte sale marcada con ⚠ en la ventanita final. Para que pese menos, marque <b>Comprimir antes de dividir</b>.</p></details>
+<details><summary>¿Por qué las partes pesan un poco menos que el límite y no justo lo mismo?</summary>
+<p>Porque las hojas no se parten: si la hoja siguiente ya no cabe, pasa a la otra parte. Además, el cálculo es un poquito precavido (prefiere quedarse corto que pasarse). Al final, la suma de las partes puede pesar un poco más o menos que el original, porque cada parte lleva sus propias letras e imágenes.</p></details>
+<details><summary>Mi PDF pesa 30 MB y con límite de 10 MB me salieron 4 partes, no 3. ¿Por qué?</summary>
+<p>Porque cada parte tiene que llevar sus propias letras e imágenes compartidas (un logo, un sello, las letras). Lo que en el original estaba una sola vez, ahora va en cada parte que lo usa. Por eso las partes suman un poco más que el original.</p></details>
+<details><summary>¿La compresión le baja la calidad al texto?</summary>
+<p>No. Solo se achican y se pasan a JPG las <b>imágenes grandes</b> (escaneos, fotos). El texto y las letras quedan igual de nítidos. Las imágenes pequeñas, las de blanco y negro puro y las que tienen transparencias especiales no se tocan.</p></details>
+<details><summary>Marqué comprimir y dice que “comprimir no lo hacía más liviano”.</summary>
+<p>Pasa con PDF que ya vienen comprimidos o que casi no tienen imágenes. En ese caso el programa divide el original, con su calidad completa. Si aun así salen muchas partes, pruebe el nivel <b>Alta</b> o un límite más grande.</p></details>
+<details><summary>¿Se pierden los marcadores (el índice de la izquierda) o los enlaces?</summary>
+<p>No. Cada parte lleva los marcadores y los enlaces de <b>sus</b> hojas. Un enlace que apunta a una hoja que quedó en otra parte ya no puede funcionar (esa hoja está en otro archivo).</p></details>
+<details><summary>¿Puedo sacar las partes sueltas, sin ZIP?</summary>
+<p>Sí: abra el ZIP en Windows (doble clic) y arrastre las partes a la carpeta que quiera, o clic derecho → <b>Extraer todo…</b>. Van en ZIP para que no se le llene la carpeta de archivos sueltos.</p></details>
+<details><summary>Mi PDF tiene contraseña. ¿Las partes también?</summary>
+<p>No. El programa le pide la contraseña para abrirlo, y las partes salen sin contraseña. El PDF original sigue con su contraseña.</p></details>
+<details><summary>¿Puedo dividir una carpeta completa o varios PDF de una vez?</summary>
+<p>Por ahora no: <b>Dividir por MB</b> trabaja un PDF a la vez. Si arrastra varios, abre el primero y le avisa.</p></details>
+<details><summary>La vista previa de las partes tarda en aparecer.</summary>
+<p>Con PDF de cientos de hojas el cálculo tarda un poco (sale el avance en el resumen, abajo a la izquierda). Si no la necesita, déjela apagada: así no se calcula nada hasta que toca <b>Dividir y guardar</b>.</p></details>
+<details><summary>¿Lo que veo con colores es lo mismo que se guarda?</summary>
+<p>Sí. Si no cambió nada después de verlo, al guardar se usa exactamente ese mismo cálculo. Lo único que puede pasar es que, al revisar el peso real, una parte se pasara por muy poco: entonces sus últimas hojas pasan a la siguiente (lo verá en la ventanita final).</p></details>
+<details><summary>¿Se acuerda de los MB que usé la última vez?</summary>
+<p>Sí: los MB, qué hacer con las hojas pesadas y el nivel de compresión se recuerdan. La casilla de comprimir y la de ver las partes siempre empiezan apagadas.</p></details>
+<details><summary>Le di Cancelar a mitad. ¿Quedó algo a medias?</summary>
+<p>No. Todo se arma primero en una carpeta temporal y el ZIP se pone en su lugar solo al final. Si cancela, se borra lo temporal y no queda nada.</p></details>
 
 </body>
 </html>

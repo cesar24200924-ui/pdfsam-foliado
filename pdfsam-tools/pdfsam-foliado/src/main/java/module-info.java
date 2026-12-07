@@ -11,6 +11,7 @@ import org.pdfsam.tools.foliado.FoliarTool;
 import org.pdfsam.tools.foliado.IndexarTool;
 import org.pdfsam.tools.foliado.GirarTool;
 import org.pdfsam.tools.foliado.ManualTool;
+import org.pdfsam.tools.foliado.DividirTool;
 
 module org.pdfsam.tools.foliado {
     exports org.pdfsam.tools.foliado;
@@ -28,6 +29,9 @@ module org.pdfsam.tools.foliado {
     requires java.xml;
     requires org.sejda.sambox;
     requires org.sejda.io;
+    // Dividir por MB: el medidor de peso y el copiador de hojas que usa el "Dividir por tamaño" de PDFsam
+    // (conservan marcadores, enlaces y formularios de las hojas de cada parte)
+    requires org.sejda.impl.sambox;
     requires org.apache.fontbox;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.unicons;
@@ -35,5 +39,5 @@ module org.pdfsam.tools.foliado {
     requires sevenzipjbinding;
     requires sevenzipjbinding.all.platforms;
 
-    provides Tool with FoliarTool, IndexarTool, GirarTool, ManualTool;
+    provides Tool with FoliarTool, IndexarTool, GirarTool, DividirTool, ManualTool;
 }
