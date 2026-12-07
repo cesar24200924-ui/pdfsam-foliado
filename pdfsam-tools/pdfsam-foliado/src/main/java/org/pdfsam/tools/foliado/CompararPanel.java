@@ -158,6 +158,7 @@ class CompararPanel extends BorderPane {
             t.setUserData(v[0]);
             t.setToggleGroup(vista);
             t.setTooltip(HerramientaSimple.ayuda(v[2]));
+            Ui.interruptor(t);
             barra.getChildren().add(t);
         }
         vista.getToggles().get(0).setSelected(true);

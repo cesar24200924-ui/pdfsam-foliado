@@ -136,6 +136,7 @@ class AnotarPanel extends BorderPane {
             b.setUserData(HERRAMIENTAS[i][0]);
             b.setToggleGroup(herr);
             b.setTooltip(HerramientaSimple.ayuda(ayudas[i]));
+            Ui.interruptor(b);
             barra.getChildren().add(b);
         }
         Button corregir = Ui.boton("Corregir texto", UniconsLine.EDIT_ALT, this::reemplazar);

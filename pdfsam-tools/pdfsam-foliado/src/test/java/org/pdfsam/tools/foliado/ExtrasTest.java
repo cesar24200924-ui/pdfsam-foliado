@@ -235,4 +235,43 @@ class ExtrasTest {
         PantallasTest.foto(s, "pantalla_comparar.png");
         assertTrue(n > 0);
     }
+
+    /** Dividir por MB con más de 2.000 hojas: lista de partes + barra de colores (y foto de la línea verde). */
+    @Test
+    void dividirGigante() throws Exception {
+        File dir = Files.createTempDirectory("dg").toFile();
+        File pdf = new File(dir, "gigante.pdf");
+        try (PDDocument d = new PDDocument()) {
+            for (int k = 1; k <= 2300; k++) {
+                org.sejda.sambox.pdmodel.PDPage p = new org.sejda.sambox.pdmodel.PDPage(
+                        org.sejda.sambox.pdmodel.common.PDRectangle.LETTER);
+                d.addPage(p);
+                try (var cs = new org.sejda.sambox.pdmodel.PDPageContentStream(d, p)) {
+                    cs.beginText();
+                    cs.setFont(org.sejda.sambox.pdmodel.font.PDType1Font.HELVETICA(), 11);
+                    cs.newLineAtOffset(60, 700);
+                    for (int r = 0; r < 25; r++) {
+                        cs.showText("Hoja " + k + " renglon " + r + " " + Long.toHexString(k * 7919L * (r + 3)));
+                        cs.newLineAtOffset(0, -14);
+                    }
+                    cs.endText();
+                }
+            }
+            d.writeTo(pdf);
+        }
+        DividirPanel panel = PantallasTest.enFx(DividirPanel::new);
+        Scene s = PantallasTest.enFx(() -> PantallasTest.escena(panel));
+        PantallasTest.enFx(() -> {
+            panel.recibir(List.of(pdf));
+            panel.verPartesParaPrueba("0,5");
+            return null;
+        });
+        Thread.sleep(300);
+        PantallasTest.foto(s, "pantalla_dividir_avance.png");
+        Dividir.Plan plan = PantallasTest.esperar(panel::planParaPrueba, p -> p != null, 120000);
+        Thread.sleep(1500);
+        PantallasTest.foto(s, "pantalla_dividir_gigante.png");
+        assertTrue(plan != null && plan.cantidad() > 1, "partes: " + (plan == null ? "ninguna" : plan.cantidad()));
+        assertEquals(2300, plan.hojas());
+    }
 }

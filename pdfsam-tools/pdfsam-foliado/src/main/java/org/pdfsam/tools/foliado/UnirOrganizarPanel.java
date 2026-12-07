@@ -142,7 +142,9 @@ class UnirOrganizarPanel extends BorderPane {
                 Rectangle r = new Rectangle(14, 14, Color.web(color(f)));
                 long n = hojas.stream().filter(h -> h.archivo.equals(f)).count();
                 Label t = new Label(f.getName() + "  ·  " + n + (n == 1 ? " hoja" : " hojas"));
-                t.setStyle("-fx-text-fill: " + color(f) + "; -fx-font-weight: bold;");
+                // con fondo clarito: se lee igual en tema claro y oscuro
+                t.setStyle("-fx-text-fill: " + color(f) + "; -fx-font-weight: bold; -fx-background-color: "
+                        + "rgba(255,255,255,0.92); -fx-background-radius: 4; -fx-padding: 1 6 1 6;");
                 HBox h = new HBox(8, r, t);
                 h.setAlignment(Pos.CENTER_LEFT);
                 setText(null);

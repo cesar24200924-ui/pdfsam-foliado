@@ -164,7 +164,8 @@ class FirmasPanel extends BorderPane {
         VBox.setVgrow(hojas, Priority.ALWAYS);
         VBox der = new VBox(6, Controles.titulo("Firma seleccionada"), todas, algunas, quitar, lblCuenta, hojas);
         der.setPadding(new Insets(8));
-        der.setPrefWidth(200);
+        der.setPrefWidth(230);
+        der.setMinWidth(210);
         der.getStyleClass().addAll(Style.CONTAINER.css());
         setRight(der);
 

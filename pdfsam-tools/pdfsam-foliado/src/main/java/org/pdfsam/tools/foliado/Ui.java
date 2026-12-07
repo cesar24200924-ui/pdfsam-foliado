@@ -421,6 +421,18 @@ final class Ui {
         }
     }
 
+    /**
+     * Botón de "elegir uno" (ToggleButton) que se lee bien en tema claro y oscuro: toma el aspecto de los botones
+     * del tema y, cuando está elegido, se pinta azul con letra blanca.
+     */
+    static void interruptor(javafx.scene.control.ToggleButton t) {
+        t.getStyleClass().add("button");
+        Runnable pintar = () -> t.setStyle(t.isSelected()
+                ? "-fx-background-color: #4a7fc1; -fx-text-fill: white; -fx-font-weight: bold;" : "");
+        t.selectedProperty().addListener((o, a, b) -> pintar.run());
+        pintar.run();
+    }
+
     static Button boton(String texto, Runnable accion) {
         Button b = new Button(texto);
         b.getStyleClass().addAll(Style.BUTTON.css());
