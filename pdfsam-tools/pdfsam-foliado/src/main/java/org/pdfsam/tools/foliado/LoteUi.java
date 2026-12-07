@@ -81,9 +81,18 @@ final class LoteUi {
      * contadores). */
     static void procesar(Node padre, File origen, Lote.Operacion operacion, String sufijo, String titulo,
             Runnable alEmpezar) {
+        procesar(padre, origen, operacion, sufijo, titulo, alEmpezar, null);
+    }
+
+    /** Igual, pero procesando los archivos con estas extensiones (null = solo PDF). */
+    static void procesar(Node padre, File origen, Lote.Operacion operacion, String sufijo, String titulo,
+            Runnable alEmpezar, List<String> extensiones) {
         Lote L;
         try {
             L = new Lote(origen);
+            if (extensiones != null && !extensiones.isEmpty()) {
+                L.extensiones = extensiones;
+            }
         } catch (Exception e) {
             Ui.error(padre, Ui.textoError(e));
             return;
@@ -102,7 +111,10 @@ final class LoteUi {
             Runnable alEmpezar) {
         if (L.procesables.isEmpty()) {
             L.limpiar();
-            Ui.aviso(padre, "No se encontraron archivos PDF para procesar en esa carpeta o comprimido.");
+            Ui.aviso(padre, L.extensiones.equals(List.of(".pdf")) ?
+                    "No se encontraron archivos PDF para procesar en esa carpeta o comprimido." :
+                    "No se encontraron archivos para procesar (" + String.join(", ", L.extensiones)
+                            + ") en esa carpeta o comprimido.");
             return;
         }
         Stage v = new Stage();

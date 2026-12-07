@@ -31,6 +31,9 @@ jobs:
       - name: Armar el programa
         shell: bash
         run: mvn clean install -DskipTests -Drelease -Dgpg.skip=true -Dmaven.javadoc.skip=true --batch-mode
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Preparar el portable
         shell: bash
         run: |
@@ -44,6 +47,7 @@ jobs:
           cp ../CAMBIOS-Y-LICENCIA.txt "Auditoria PDF/"
           rm -f "Auditoria PDF/pdfsam.bat"
           ls "Auditoria PDF"
+          (cd .. && bash .github/motor-windows.sh "armar/Auditoria PDF")
           7z a -tzip "../entrega/Auditoria-PDF-portable.zip" "Auditoria PDF" > /dev/null
           cd ..
           git archive --format=zip -o "entrega/Auditoria-PDF-codigo-fuente.zip" HEAD
