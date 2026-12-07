@@ -96,13 +96,13 @@ class DividirTest {
     }
 
     @Test
-    void nombresComoCuriosity() {
+    void nombresConLaPalabraParte() {
         assertEquals("balanza parte 1", Dividir.nombreParte("balanza", 1));
         assertEquals("BALANZA PARTE 2", Dividir.nombreParte("BALANZA", 2));
         assertEquals("Balanza Parte 3", Dividir.nombreParte("Balanza", 3));
         assertEquals("bAlanza Parte 1", Dividir.nombreParte("bAlanza", 1));
         assertEquals("ACTA 2024 PARTE 1", Dividir.nombreParte("ACTA 2024", 1));
-        assertEquals("08011990 Parte 1", Dividir.nombreParte("08011990", 1)); // sin letras: como Curiosity
+        assertEquals("08011990 Parte 1", Dividir.nombreParte("08011990", 1)); // sin letras: "Parte"
         assertEquals("balanza partes.zip", Dividir.nombreZip("balanza"));
         assertEquals("BALANZA PARTES.zip", Dividir.nombreZip("BALANZA"));
         assertEquals("Balanza Partes.zip", Dividir.nombreZip("Balanza"));
@@ -128,7 +128,7 @@ class DividirTest {
     void dividePorPesoRealYEmpaqueta() throws Exception {
         File dir = Files.createTempDirectory("dv").toFile();
         File pdf = pdfPesado(dir, "balanza.pdf", 24, -1);
-        long limite = 2 * Dividir.MB;
+        long limite = Dividir.MB;
         assertTrue(pdf.length() > 2 * limite, "el PDF de prueba tiene que pesar bastante: " + pdf.length());
         File zip = new File(dir, Dividir.nombreZip("balanza"));
         Dividir.Resultado r = Dividir.dividir(pdf, null, limite, null, "balanza", zip, null, null, null, null);

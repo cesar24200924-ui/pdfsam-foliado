@@ -31,6 +31,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -52,7 +53,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Dividir por MB (pasado de Curiosity PDF): parte un PDF en archivos que no pasen de los MB que se pidan, todos
+ * Dividir por MB: parte un PDF en archivos que no pasen de los MB que se pidan, todos
  * juntos en un ZIP ("balanza partes.zip" con "balanza parte 1.pdf", "balanza parte 2.pdf"…).
  * <p>
  * De fábrica es "divide y listo": no calcula nada hasta que se le da al botón. Si se marca "Ver las partes con
@@ -237,6 +238,7 @@ class DividirPanel extends BorderPane {
 
         lblResumen.setWrapText(true);
         lblResumen.setStyle("-fx-font-weight: bold;");
+        lblResumen.setMinHeight(Region.USE_PREF_SIZE); // que no se corte con "…" (crece hacia arriba)
         btnDividir = Ui.boton("Dividir y guardar", UniconsLine.ARCHIVE, this::dividir);
         btnDividir.getStyleClass().addAll("footer-button", "run-button");
         btnDividir.setMaxWidth(Double.MAX_VALUE);
@@ -284,6 +286,8 @@ class DividirPanel extends BorderPane {
                 t.setStyle("-fx-text-fill: " + FUERTES[k % FUERTES.length] + "; -fx-font-weight: bold;");
                 HBox h = new HBox(8, r, t);
                 h.setAlignment(Pos.CENTER_LEFT);
+                h.setPadding(new Insets(2, 8, 2, 6));
+                h.setStyle("-fx-background-color: " + FONDOS[k % FONDOS.length] + "; -fx-background-radius: 4;");
                 setText(null);
                 setGraphic(h);
             }
@@ -303,8 +307,11 @@ class DividirPanel extends BorderPane {
         HBox fila = new HBox(8, listaPartes, scrollMapa);
         VBox.setVgrow(fila, Priority.ALWAYS);
         Label tituloPartes = Controles.titulo("Cómo quedan las partes — cada color es un archivo distinto");
-        Label notaPartes = Controles.nota("Cada cuadrito es una hoja (con su número). Borde naranja = hoja pesada; "
-                + "⚠ = hoja que sola pesa más que el límite. Dele clic a un cuadrito para ver esa hoja.");
+        Label notaPartes = Controles.nota("Cada cuadrito es una hoja (con su número), del color de su parte. "
+                + "⚠ con borde naranja = hoja que sola pesa más que el límite. Dele clic a un cuadrito o a una parte "
+                + "para ver esa hoja.");
+        notaPartes.setMinHeight(Region.USE_PREF_SIZE);
+        tituloPartes.setMinHeight(Region.USE_PREF_SIZE);
         cajaPartes = new VBox(4, tituloPartes, notaPartes, fila);
         cajaPartes.setPadding(new Insets(6, 8, 8, 8));
         cajaPartes.setPrefHeight(250);
@@ -476,7 +483,10 @@ class DividirPanel extends BorderPane {
             int k = plan.parteDe(i);
             if (k >= 0) {
                 parte = "  ·  Parte " + (k + 1) + " de " + plan.cantidad();
-                vista.lblHoja.setStyle("-fx-font-weight: bold; -fx-text-fill: " + FUERTES[k % FUERTES.length] + ";");
+                // como una etiqueta del color de la parte (se lee en tema claro y oscuro)
+                vista.lblHoja.setStyle("-fx-font-weight: bold; -fx-text-fill: " + FUERTES[k % FUERTES.length]
+                        + "; -fx-background-color: " + FONDOS[k % FONDOS.length]
+                        + "; -fx-background-radius: 4; -fx-padding: 2 8 2 8;");
             }
         } else {
             vista.lblHoja.setStyle("-fx-font-weight: bold;");

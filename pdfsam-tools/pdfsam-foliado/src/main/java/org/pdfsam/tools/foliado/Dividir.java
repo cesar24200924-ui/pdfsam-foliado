@@ -61,7 +61,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Dividir un PDF por peso máximo (MB), pasado de Curiosity PDF.
+ * Dividir un PDF por peso máximo (MB), traído de otro programa del usuario.
  * <p>
  * Cómo trabaja:
  * <ol>
@@ -70,7 +70,7 @@ import java.util.zip.ZipOutputStream;
  * vez, y las cosas que la hoja no usa no se cuentan). Cuando la hoja siguiente ya no cabe, se empieza otra parte.
  * Una hoja que sola pesa más que el límite queda sola en su parte.</li>
  * <li><b>Guardar</b>: cada parte se guarda con el mismo copiador que usa PDFsam (conserva marcadores, enlaces y
- * formularios de esas hojas) y, como en Curiosity, después se revisa su peso <b>real</b> en el disco: si se
+ * formularios de esas hojas) y después se revisa su peso <b>real</b> en el disco: si se
  * pasara del límite, se le quitan las últimas hojas y se pasan a la parte siguiente.</li>
  * <li><b>ZIP</b>: todas las partes van dentro de un solo ZIP ("balanza partes.zip"). Los PDF ya vienen
  * comprimidos, así que se guardan tal cual (rápido).</li>
@@ -191,7 +191,7 @@ final class Dividir {
         return base + " " + palabraComo(base, "partes") + ".zip";
     }
 
-    /** 1536000 -> "1,5 MB" (con coma decimal, como en Curiosity). */
+    /** 1536000 -> "1,5 MB" (con coma decimal). */
     static String textoPeso(long bytes) {
         String[] unidades = { "GB", "MB", "KB" };
         long[] tamanos = { 1024L * 1024 * 1024, MB, 1024 };

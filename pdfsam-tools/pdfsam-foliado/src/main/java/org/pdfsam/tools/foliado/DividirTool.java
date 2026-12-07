@@ -22,7 +22,7 @@ import org.pdfsam.model.tool.ToolPriority;
 import static org.pdfsam.model.tool.ToolDescriptorBuilder.builder;
 
 /**
- * Herramienta "Dividir por tamaño (MB)" (pasada de Curiosity PDF). Es aparte del "Dividir por tamaño" de fábrica de
+ * Herramienta "Dividir por tamaño (MB)", traída de otro programa del usuario. Es aparte del "Dividir por tamaño" de fábrica de
  * PDFsam: quedan los dos.
  */
 public class DividirTool implements Tool {
