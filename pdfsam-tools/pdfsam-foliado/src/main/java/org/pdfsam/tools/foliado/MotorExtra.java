@@ -281,6 +281,10 @@ final class MotorExtra implements AutoCloseable {
                         double h = a.size() > 0 ? Json.numero(a.get(0), 0) : 0;
                         double t = a.size() > 1 ? Json.numero(a.get(1), 0) : 0;
                         String txt = a.size() > 2 ? Json.texto(a.get(2)) : "";
+                        if (t > 1 && !txt.toLowerCase().contains(" de ")) {
+                            String hoja = "Hoja " + (long) Math.min(t, Math.max(1, h)) + " de " + (long) t;
+                            txt = txt.isEmpty() ? hoja : hoja + " · " + txt;
+                        }
                         avance.poner(t > 0 ? Math.min(1, h / t) : -1, txt.isEmpty() ? null : txt);
                     }
                 } else if (m.containsKey("aviso")) {

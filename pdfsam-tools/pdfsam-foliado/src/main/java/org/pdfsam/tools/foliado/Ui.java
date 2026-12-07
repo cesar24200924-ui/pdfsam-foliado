@@ -351,7 +351,10 @@ final class Ui {
     }
 
     /** Al terminar: lo que pasó y botones para abrir el resultado. */
-    static void terminado(Node n, File resultado, String titulo, String detalle) {
+    static void terminado(Node n, File resultado, String titulo, String detalleOriginal) {
+        String tardo = tardoUltimo();
+        String detalle = tardo == null ? detalleOriginal
+                : (detalleOriginal == null || detalleOriginal.isBlank() ? tardo : detalleOriginal + "\n" + tardo);
         if (anotarParaPrueba("TERMINADO", titulo + " → " + (resultado == null ? "" : resultado.getName()) + " · "
                 + detalle)) {
             return;
@@ -475,6 +478,8 @@ final class Ui {
         ProgressBar barra = new ProgressBar(ProgressBar.INDETERMINATE_PROGRESS);
         barra.setMaxWidth(Double.MAX_VALUE);
         Label porcentaje = new Label("");
+        Label tiempo = new Label("");
+        tiempo.setWrapText(true);
         HBox fila = new HBox(8, barra, porcentaje);
         HBox.setHgrow(barra, Priority.ALWAYS);
         fila.setAlignment(Pos.CENTER_LEFT);
@@ -484,7 +489,7 @@ final class Ui {
         bc.setManaged(conCancelar);
         HBox botones = new HBox(bc);
         botones.setAlignment(Pos.CENTER_RIGHT);
-        VBox caja = new VBox(10, t, fila, detalle, botones);
+        VBox caja = new VBox(10, t, fila, detalle, tiempo, botones);
         caja.setPadding(new Insets(20));
         caja.setPrefWidth(480);
         caja.getStyleClass().addAll(Style.CONTAINER.css());
@@ -498,6 +503,24 @@ final class Ui {
             e.consume();
             cancelar.set(true);
         });
+        final long inicio = System.currentTimeMillis();
+        final double[] estado = { -1, 0 }; // última fracción y último cálculo de "faltan" (suavizado)
+        Runnable ponerTiempo = () -> {
+            long llevaMs = System.currentTimeMillis() - inicio;
+            String txt = llevaMs < 1500 ? "" : "Lleva " + duracion(llevaMs);
+            double f = estado[0];
+            if (f >= 0.03 && f < 1 && llevaMs >= 3000) {
+                double faltan = llevaMs * (1 - f) / f;
+                // se suaviza para que no salte de un lado a otro; se va corrigiendo con cada avance
+                estado[1] = estado[1] <= 0 ? faltan : estado[1] * 0.7 + faltan * 0.3;
+                txt += " · Faltan unos " + duracion(Math.round(estado[1] / 5000.0) * 5000L);
+            }
+            tiempo.setText(txt);
+        };
+        javafx.animation.Timeline reloj = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), e -> ponerTiempo.run()));
+        reloj.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        reloj.play();
         Progreso p = new Progreso() {
             private long ultimo;
 
@@ -515,6 +538,8 @@ final class Ui {
                     } else {
                         barra.setProgress(Math.min(1, fraccion));
                         porcentaje.setText(Math.round(Math.min(1, fraccion) * 100) + " %");
+                        estado[0] = fraccion;
+                        ponerTiempo.run();
                     }
                     if (texto != null) {
                         detalle.setText(texto);
@@ -531,6 +556,9 @@ final class Ui {
             try {
                 T r = trabajo.hacer(p);
                 Platform.runLater(() -> {
+                    reloj.stop();
+                    duracionUltima = System.currentTimeMillis() - inicio;
+                    finDuracion = System.currentTimeMillis();
                     cerrarSinFallar(s);
                     if (listo != null) {
                         listo.accept(r);
@@ -538,6 +566,7 @@ final class Ui {
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> {
+                    reloj.stop();
                     cerrarSinFallar(s);
                     if (fallo != null) {
                         fallo.accept(e);
@@ -550,6 +579,31 @@ final class Ui {
         hilo.setDaemon(true);
         hilo.start();
         s.show();
+    }
+
+    private static long duracionUltima, finDuracion;
+
+    /** 2 min 10 s, 45 s, 1 h 5 min. */
+    static String duracion(long ms) {
+        long seg = Math.max(0, Math.round(ms / 1000.0));
+        if (seg < 60) {
+            return seg + " s";
+        }
+        long min = seg / 60;
+        if (min < 60) {
+            return min + " min" + (seg % 60 == 0 ? "" : " " + (seg % 60) + " s");
+        }
+        return (min / 60) + " h" + (min % 60 == 0 ? "" : " " + (min % 60) + " min");
+    }
+
+    /** Cuánto tardó el último trabajo, si terminó hace poco (para el aviso final); lo gasta al leerlo. */
+    private static String tardoUltimo() {
+        if (duracionUltima > 0 && System.currentTimeMillis() - finDuracion < 120_000) {
+            String t = "Tardó " + duracion(duracionUltima) + ".";
+            duracionUltima = 0;
+            return t;
+        }
+        return null;
     }
 
     /** Cierra la ventanita de progreso sin que un error al cerrarla se trague el aviso de "terminó"/"falló"

@@ -164,6 +164,43 @@ class ExtrasTest {
     }
 
     @Test
+    void unirQuitarYVolverASubir() throws Exception {
+        File dir = Files.createTempDirectory("un2").toFile();
+        File a = MotorTest.pdfDePrueba(dir, "a.pdf");
+        File b = MotorTest.pdfDePrueba(dir, "b.pdf");
+        UnirOrganizarPanel panel = PantallasTest.enFx(UnirOrganizarPanel::new);
+        PantallasTest.enFx(() -> PantallasTest.escena(panel));
+        PantallasTest.enFx(() -> {
+            panel.recibir(List.of(a, b));
+            return null;
+        });
+        PantallasTest.esperar(panel::cuantasHojasParaPrueba, v -> v == 10, 20000);
+        // quitar los dos PDF
+        PantallasTest.enFx(() -> {
+            panel.quitarPdfParaPrueba(a);
+            panel.quitarPdfParaPrueba(b);
+            return null;
+        });
+        assertEquals(0, (int) PantallasTest.enFx(panel::cuantasHojasParaPrueba));
+        // subir los mismos de nuevo y otros nuevos
+        File c = MotorTest.pdfDePrueba(dir, "c.pdf");
+        PantallasTest.enFx(() -> {
+            panel.recibir(List.of(a, c));
+            return null;
+        });
+        int n = PantallasTest.esperar(panel::cuantasHojasParaPrueba, v -> v == 10, 20000);
+        assertEquals(10, n);
+        // mover la hoja 10 a la posición 1
+        PantallasTest.enFx(() -> {
+            panel.colocarEnParaPrueba(9, 1);
+            return null;
+        });
+        String orden = PantallasTest.enFx(panel::ordenParaPrueba).toString();
+        assertTrue(orden.startsWith("c:5,a:1"), orden);
+        assertEquals(10, (int) PantallasTest.enFx(panel::cuantasHojasParaPrueba));
+    }
+
+    @Test
     void motorResponde() throws Exception {
         Assumptions.assumeTrue(hayMotor());
         Object r = MotorExtra.consultar("ayudas.hola", Map.of());
