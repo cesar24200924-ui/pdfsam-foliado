@@ -428,7 +428,9 @@ final class Ui {
     static void interruptor(javafx.scene.control.ToggleButton t) {
         t.getStyleClass().add("button");
         Runnable pintar = () -> t.setStyle(t.isSelected()
-                ? "-fx-background-color: #4a7fc1; -fx-text-fill: white; -fx-font-weight: bold;" : "");
+                ? "-fx-background-color: #4a7fc1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4;"
+                // gris medio transparente: sobre fondo claro queda clarito y sobre fondo oscuro queda oscuro
+                : "-fx-background-color: rgba(128,128,128,0.25); -fx-background-radius: 4;");
         t.selectedProperty().addListener((o, a, b) -> pintar.run());
         pintar.run();
     }
