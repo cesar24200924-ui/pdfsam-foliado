@@ -130,6 +130,7 @@ class UnirOrganizarPanel extends BorderPane {
         agregar.setTooltip(ayuda("Agrega uno o varios PDF (con Ctrl o Shift marca varios). Sus hojas se ponen al "
                 + "final de la vista de la derecha, con el color de ese PDF. También puede arrastrarlos."));
         lista.setPrefHeight(220);
+        lista.getSelectionModel().setSelectionMode(javafx.scene.control.SelectionMode.MULTIPLE);
         lista.setCellFactory(l -> new ListCell<>() {
             @Override
             protected void updateItem(File f, boolean vacio) {
@@ -204,6 +205,9 @@ class UnirOrganizarPanel extends BorderPane {
                 "Lleva las hojas elegidas al principio de todo.");
         Button alFinal = conHojas(Ui.boton("Al final", UniconsLine.ANGLE_DOUBLE_RIGHT,
                 () -> moverSeleccionA(hojas.size())), "Lleva las hojas elegidas al final de todo.");
+        Button aPos = conHojas(Ui.boton("Mover a…", UniconsLine.ARROW_UP, this::moverAPosicion),
+                "Escriba el número de hoja donde quiere poner las hojas elegidas (por ejemplo, de la 500 a la 1) y "
+                        + "se van solas hasta ahí, sin arrastrar.");
         Button todo = conHojas(Ui.boton("Elegir todas", UniconsLine.CHECK_SQUARE, this::seleccionarTodo),
                 "Elige todas las hojas (Ctrl + A).");
         Button des = Ui.boton("", UniconsLine.REDO, this::deshacer);
@@ -218,7 +222,7 @@ class UnirOrganizarPanel extends BorderPane {
             redibujar();
         });
         Label lt = new Label("Tamaño");
-        HBox barra = new HBox(6, izqG, derG, dup, quitar, sep(), alInicio, alFinal, sep(), todo, sep(), des, reh,
+        HBox barra = new HBox(6, izqG, derG, dup, quitar, sep(), alInicio, alFinal, aPos, sep(), todo, sep(), des, reh,
                 sep(), lt, tamano);
         barra.setAlignment(Pos.CENTER_LEFT);
         barra.setPadding(new Insets(6, 8, 4, 8));
@@ -232,6 +236,10 @@ class UnirOrganizarPanel extends BorderPane {
 
         cuadricula.setPadding(new Insets(12));
         scroll.setFitToWidth(true);
+        autoDesplazar.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        scroll.addEventFilter(javafx.scene.input.DragEvent.DRAG_OVER, this::vigilarBordes);
+        scroll.addEventFilter(javafx.scene.input.DragEvent.DRAG_EXITED, e -> velocidad = 0);
+        scroll.addEventFilter(javafx.scene.input.DragEvent.DRAG_DROPPED, e -> velocidad = 0);
         scroll.vvalueProperty().addListener((o, a, b) -> pedirVisibles());
         scroll.heightProperty().addListener((o, a, b) -> pedirVisibles());
         scroll.setOnKeyPressed(e -> {
@@ -326,10 +334,16 @@ class UnirOrganizarPanel extends BorderPane {
         antes();
         List<String> malos = new ArrayList<>();
         for (File pdf : pdfs) {
-            if (previas.containsKey(pdf)) {
+            if (previas.containsKey(pdf) && sigueIgual(pdf)) {
                 // el mismo PDF otra vez: sus hojas se agregan de nuevo al final
                 agregarHojas(pdf);
                 continue;
+            }
+            if (previas.containsKey(pdf)) {
+                // el archivo cambió en el disco desde que se abrió: se suelta el viejo y se abre de nuevo
+                soltar(pdf);
+                archivos.remove(pdf);
+                hojas.removeIf(h -> h.archivo.equals(pdf));
             }
             String c = null;
             if (Motor.pideClave(pdf)) {
@@ -342,8 +356,11 @@ class UnirOrganizarPanel extends BorderPane {
                 Motor.Previa p = new Motor.Previa(pdf, c);
                 previas.put(pdf, p);
                 claves.put(pdf, c);
-                colorDe.put(pdf, siguienteColor++);
-                archivos.add(pdf);
+                huellas.put(pdf, huella(pdf));
+                colorDe.computeIfAbsent(pdf, k -> siguienteColor++);
+                if (!archivos.contains(pdf)) {
+                    archivos.add(pdf);
+                }
                 agregarHojas(pdf);
             } catch (Exception e) {
                 malos.add(pdf.getName() + ": " + Ui.textoError(e));
@@ -362,14 +379,65 @@ class UnirOrganizarPanel extends BorderPane {
         }
     }
 
+    private final Map<File, String> huellas = new java.util.HashMap<>();
+
+    private static String huella(File f) {
+        return f.length() + ":" + f.lastModified();
+    }
+
+    private boolean sigueIgual(File f) {
+        String h = huellas.get(f);
+        return h == null || h.equals(huella(f));
+    }
+
+    /** Suelta por completo un PDF: cierra su vista previa (así Windows lo libera) y borra sus miniaturas guardadas. */
+    private void soltar(File f) {
+        Motor.Previa p = previas.remove(f);
+        huellas.remove(f);
+        String pref = f.getPath() + "#";
+        imagenes.keySet().removeIf(k -> k.startsWith(pref));
+        anchoImagen.keySet().removeIf(k -> k.startsWith(pref));
+        pedidas.removeIf(k -> k.startsWith(pref));
+        if (p != null) {
+            HILO.submit(() -> {
+                try {
+                    p.close();
+                } catch (Exception e) {
+                    // nada
+                }
+            });
+        }
+    }
+
+    /** Si una lista de hojas (por deshacer/rehacer) usa un PDF que ya se soltó, lo abre otra vez. */
+    private void reabrirFaltantes(List<Hoja> lista) {
+        for (Hoja h : lista) {
+            if (!previas.containsKey(h.archivo)) {
+                try {
+                    previas.put(h.archivo, new Motor.Previa(h.archivo, claves.get(h.archivo)));
+                    huellas.put(h.archivo, huella(h.archivo));
+                } catch (Exception e) {
+                    // si ya no se puede abrir, sus hojas se verán vacías
+                }
+            }
+            if (!archivos.contains(h.archivo)) {
+                archivos.add(h.archivo);
+            }
+        }
+    }
+
     private void quitarPdf() {
-        File f = lista.getSelectionModel().getSelectedItem();
-        if (f == null) {
-            Ui.aviso(this, "Marque en la lista el PDF que quiere quitar.");
+        List<File> marcados = new ArrayList<>(lista.getSelectionModel().getSelectedItems());
+        if (marcados.isEmpty()) {
+            Ui.aviso(this, "Marque en la lista el PDF que quiere quitar (con Ctrl o Shift, varios).");
             return;
         }
         antes();
-        hojas.removeIf(h -> h.archivo.equals(f));
+        for (File f : marcados) {
+            hojas.removeIf(h -> h.archivo.equals(f));
+            archivos.remove(f);
+            soltar(f);
+        }
         seleccion.clear();
         actualizar();
     }
@@ -387,6 +455,7 @@ class UnirOrganizarPanel extends BorderPane {
             }
         }));
         previas.clear();
+        huellas.clear();
         archivos.clear();
         claves.clear();
         colorDe.clear();
@@ -501,6 +570,7 @@ class UnirOrganizarPanel extends BorderPane {
                 return;
             }
             origenArrastre = pos;
+            autoDesplazar.play();
             Dragboard db = celda.startDragAndDrop(TransferMode.MOVE);
             ClipboardContent cc = new ClipboardContent();
             cc.putString("hoja:" + pos);
@@ -525,11 +595,16 @@ class UnirOrganizarPanel extends BorderPane {
                 boolean despues = e.getX() > celda.getWidth() / 2;
                 mover(origenArrastre, pos + (despues ? 1 : 0));
                 origenArrastre = -1;
+                autoDesplazar.stop();
                 e.setDropCompleted(true);
                 e.consume();
             }
         });
-        celda.setOnDragDone(e -> origenArrastre = -1);
+        celda.setOnDragDone(e -> {
+            origenArrastre = -1;
+            velocidad = 0;
+            autoDesplazar.stop();
+        });
         return celda;
     }
 
@@ -662,8 +737,10 @@ class UnirOrganizarPanel extends BorderPane {
     private void deshacer() {
         if (!deshacer.isEmpty()) {
             rehacer.push(estado());
+            List<Hoja> e = deshacer.pop();
+            reabrirFaltantes(e);
             hojas.clear();
-            hojas.addAll(deshacer.pop());
+            hojas.addAll(e);
             seleccion.clear();
             actualizar();
         }
@@ -672,8 +749,10 @@ class UnirOrganizarPanel extends BorderPane {
     private void rehacer() {
         if (!rehacer.isEmpty()) {
             deshacer.push(estado());
+            List<Hoja> e = rehacer.pop();
+            reabrirFaltantes(e);
             hojas.clear();
-            hojas.addAll(rehacer.pop());
+            hojas.addAll(e);
             seleccion.clear();
             actualizar();
         }
@@ -746,22 +825,31 @@ class UnirOrganizarPanel extends BorderPane {
      * 'hasta' (0 = al principio, total = al final). */
     void mover(int desde, int hasta) {
         List<Integer> mover = seleccion.contains(desde) ? new ArrayList<>(seleccion) : List.of(desde);
-        antes();
-        List<Hoja> movidas = new ArrayList<>();
         int antesDelDestino = 0;
         for (Integer i : mover) {
-            movidas.add(hojas.get(i));
             if (i < hasta) {
                 antesDelDestino++;
             }
         }
+        reubicar(mover, hasta - antesDelDestino);
+    }
+
+    /** Pone las hojas 'mover' juntas de modo que la primera quede en la posición 'destino' (0 = la primera de todas). */
+    private void reubicar(List<Integer> mover, int destinoPedido) {
+        antes();
+        List<Integer> orden = new ArrayList<>(mover);
+        java.util.Collections.sort(orden);
+        List<Hoja> movidas = new ArrayList<>();
+        for (Integer i : orden) {
+            movidas.add(hojas.get(i));
+        }
         List<Hoja> resto = new ArrayList<>();
         for (int i = 0; i < hojas.size(); i++) {
-            if (!mover.contains(i)) {
+            if (!orden.contains(i)) {
                 resto.add(hojas.get(i));
             }
         }
-        int destino = Math.max(0, Math.min(resto.size(), hasta - antesDelDestino));
+        int destino = Math.max(0, Math.min(resto.size(), destinoPedido));
         resto.addAll(destino, movidas);
         hojas.clear();
         hojas.addAll(resto);
@@ -771,6 +859,86 @@ class UnirOrganizarPanel extends BorderPane {
         }
         ultimo = destino;
         actualizar();
+        irA(destino);
+    }
+
+    /** Lleva las hojas elegidas a la posición que se pida (número de hoja, empezando en 1). */
+    void colocarEn(int numero) {
+        if (seleccion.isEmpty()) {
+            Ui.aviso(this, "Primero elija una o varias hojas (clic; con Ctrl o Shift, varias).");
+            return;
+        }
+        reubicar(new ArrayList<>(seleccion), numero - 1);
+    }
+
+    private void moverAPosicion() {
+        if (seleccion.isEmpty()) {
+            Ui.aviso(this, "Primero elija una o varias hojas (clic; con Ctrl o Shift, varias).");
+            return;
+        }
+        javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog("1");
+        Window w = Ui.ventana(this);
+        if (w != null) {
+            d.initOwner(w);
+        }
+        d.setTitle("Mover a la posición");
+        d.setHeaderText("¿En qué número de hoja quiere ponerla? (1 a " + hojas.size() + ")");
+        d.setContentText("Posición:");
+        d.showAndWait().ifPresent(t -> {
+            try {
+                int n = Integer.parseInt(t.trim().replace(".", "").replace(",", ""));
+                colocarEn(Math.max(1, Math.min(hojas.size(), n)));
+            } catch (NumberFormatException e) {
+                Ui.aviso(this, "Escriba solo un número, por ejemplo 1.");
+            }
+        });
+    }
+
+    /** Baja o sube la vista hasta que se vea la hoja de ese lugar. */
+    private void irA(int pos) {
+        Platform.runLater(() -> Platform.runLater(() -> {
+            if (pos < 0 || pos >= cuadricula.getChildren().size()) {
+                return;
+            }
+            cuadricula.applyCss();
+            cuadricula.layout();
+            Node n = cuadricula.getChildren().get(pos);
+            double alto = cuadricula.getBoundsInLocal().getHeight();
+            double vista = scroll.getViewportBounds().getHeight();
+            if (alto <= vista) {
+                scroll.setVvalue(0);
+                return;
+            }
+            double y = n.getBoundsInParent().getMinY() + n.getBoundsInParent().getHeight() / 2 - vista / 2;
+            scroll.setVvalue(Math.max(0, Math.min(1, y / (alto - vista))));
+        }));
+    }
+
+    // --- subir o bajar solo cuando se arrastra una hoja cerca del borde
+    private double velocidad = 0;
+    private final javafx.animation.Timeline autoDesplazar = new javafx.animation.Timeline(
+            new javafx.animation.KeyFrame(javafx.util.Duration.millis(25), e -> {
+                double alto = cuadricula.getBoundsInLocal().getHeight();
+                double vista = scroll.getViewportBounds().getHeight();
+                if (velocidad != 0 && alto > vista) {
+                    scroll.setVvalue(Math.max(0, Math.min(1, scroll.getVvalue() + velocidad / (alto - vista))));
+                }
+            }));
+    private void vigilarBordes(javafx.scene.input.DragEvent e) {
+        if (origenArrastre < 0) {
+            velocidad = 0;
+            return;
+        }
+        double y = e.getY() - scroll.getBoundsInLocal().getMinY();
+        double h = scroll.getHeight();
+        double zonaBorde = Math.min(110, h / 3);
+        if (y < zonaBorde) {
+            velocidad = -(8 + 40 * (zonaBorde - Math.max(0, y)) / zonaBorde);
+        } else if (y > h - zonaBorde) {
+            velocidad = 8 + 40 * (y - (h - zonaBorde)) / zonaBorde;
+        } else {
+            velocidad = 0;
+        }
     }
 
     private void verEnGrande(int inicio) {
@@ -865,6 +1033,18 @@ class UnirOrganizarPanel extends BorderPane {
     }
 
     // ------------------------------------------------------------ para las pruebas
+    void colocarEnParaPrueba(int desdePos, int numero) {
+        seleccion.clear();
+        seleccion.add(desdePos);
+        colocarEn(numero);
+    }
+
+    void quitarPdfParaPrueba(File f) {
+        lista.getSelectionModel().clearSelection();
+        lista.getSelectionModel().select(f);
+        quitarPdf();
+    }
+
     int cuantasHojasParaPrueba() {
         return hojas.size();
     }
